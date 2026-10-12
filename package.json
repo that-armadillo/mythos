@@ -1,0 +1,16 @@
+{
+  "name": "mythos-card-collector",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mythos mythology card collector, portable static project",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node prepare-assets.mjs",
+    "dev": "node prepare-assets.mjs && node tools/serve.mjs",
+    "start": "node tools/serve.mjs",
+    "preview": "node tools/serve.mjs --port 4173"
+  }
+}
