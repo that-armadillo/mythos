@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "mythos-preview", "runtimeExecutable": "npm", "runtimeArgs": ["run", "preview"], "port": 4173 },
+    { "name": "mythos-dev", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 3000 }
+  ]
+}

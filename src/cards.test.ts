@@ -1,0 +1,115 @@
+import { describe, expect, it } from 'vitest';
+import { addCopy, cards, cleanSave, copyResult, makePack, nextTreatment, PACK_SIZE, pullCard, treatment, weights } from './cards';
+import { cardSymbol } from './symbols';
+import type { Rarity } from './types';
+
+/** A fake random source returning the given values in order. */
+const sequence = (...values: number[]) => {
+  let i = 0;
+  return () => values[i++ % values.length];
+};
+
+describe('card data', () => {
+  it('has unique ids and sequential numbers', () => {
+    expect(new Set(cards.map((c) => c.id)).size).toBe(cards.length);
+    expect(cards.map((c) => c.number)).toEqual(cards.map((_, i) => i + 1));
+  });
+
+  it('has at least one card of every rarity', () => {
+    for (const rarity of Object.keys(weights)) expect(cards.some((c) => c.rarity === rarity)).toBe(true);
+  });
+
+  it('renders artwork for every card', () => {
+    for (const c of cards) expect(cardSymbol(c)).toMatch(/<svg[^>]*>.+<\/svg>/s);
+  });
+});
+
+describe('pull odds', () => {
+  it('weights sum to 100%', () => {
+    expect(Object.values(weights).reduce((a, b) => a + b, 0)).toBe(100);
+  });
+
+  it('maps the random roll onto rarity bands', () => {
+    // Bands: Common [0,45), Uncommon [45,75), Rare [75,92), Epic [92,98), Legendary [98,100)
+    const cases: [number, Rarity][] = [[0, 'Common'], [0.449, 'Common'], [0.45, 'Uncommon'], [0.75, 'Rare'], [0.92, 'Epic'], [0.98, 'Legendary'], [0.9999, 'Legendary']];
+    for (const [roll, rarity] of cases) expect(pullCard(sequence(roll, 0)).rarity).toBe(rarity);
+  });
+
+  it('stays in range when random returns its maximum', () => {
+    expect(pullCard(sequence(0.9999999, 0.9999999))).toBeDefined();
+  });
+
+  it('makes packs of PACK_SIZE unrevealed cards', () => {
+    const pack = makePack();
+    expect(pack).toHaveLength(PACK_SIZE);
+    expect(pack.every((p) => p.result === null)).toBe(true);
+  });
+});
+
+describe('treatments', () => {
+  it('unlocks at 1, 15, 30 and 50 copies', () => {
+    expect([0, 1, 14, 15, 29, 30, 49, 50, 999].map(treatment)).toEqual(
+      ['Standard', 'Standard', 'Standard', 'Adorned', 'Adorned', 'Gilded', 'Gilded', 'Divine', 'Divine'],
+    );
+  });
+
+  it('reports the next treatment, or null at the top', () => {
+    expect(nextTreatment(0)?.name).toBe('Standard');
+    expect(nextTreatment(14)?.name).toBe('Adorned');
+    expect(nextTreatment(50)).toBeNull();
+  });
+
+  it('flags new cards and treatment unlocks', () => {
+    expect(copyResult(0, 1)).toEqual({ before: 0, after: 1, isNew: true, treatmentUnlocked: null });
+    expect(copyResult(14, 15).treatmentUnlocked).toBe('Adorned');
+    expect(copyResult(15, 16).treatmentUnlocked).toBeNull();
+  });
+});
+
+describe('addCopy', () => {
+  it('increments without mutating the input', () => {
+    const owned = { zeus: 2 };
+    const next = addCopy(owned, 'zeus');
+    expect(next.owned.zeus).toBe(3);
+    expect(owned.zeus).toBe(2);
+    expect(next.result.isNew).toBe(false);
+  });
+
+  it('rejects unknown cards and corrupt counts', () => {
+    expect(() => addCopy({}, 'not-a-card')).toThrow();
+    expect(() => addCopy({ zeus: Number.MAX_SAFE_INTEGER }, 'zeus')).toThrow();
+  });
+});
+
+describe('cleanSave', () => {
+  it('returns an empty version 2 save for missing or junk data', () => {
+    for (const raw of [null, undefined, 42, 'x', [], { owned: 'nope' }]) {
+      expect(cleanSave(raw)).toEqual({ version: 2, owned: {}, pack: null });
+    }
+  });
+
+  it('keeps only known cards with positive integer counts', () => {
+    const save = cleanSave({ owned: { zeus: 3, hades: 0, apollo: -1, ares: 1.5, hermes: '4', fake: 9 } });
+    expect(save.owned).toEqual({ zeus: 3 });
+  });
+
+  it('migrates a version 1 pack and recomputes results from the copy count', () => {
+    const pack = [
+      { id: 'zeus', result: { after: 15, isNew: true, treatmentUnlocked: 'Divine' } },
+      { id: 'hades', result: null },
+      { id: 'apollo' },
+      { id: 'ares', result: { after: 0 } },
+      { id: 'hermes', result: { after: 1 } },
+    ];
+    const save = cleanSave({ version: 1, owned: { zeus: 15 }, pack });
+    expect(save.pack?.map((p) => p.id)).toEqual(['zeus', 'hades', 'apollo', 'ares', 'hermes']);
+    expect(save.pack?.[0].result).toEqual({ before: 14, after: 15, isNew: false, treatmentUnlocked: 'Adorned' });
+    expect(save.pack?.slice(1, 4).every((p) => p.result === null)).toBe(true);
+    expect(save.pack?.[4].result?.isNew).toBe(true);
+  });
+
+  it('drops packs of the wrong size or with unknown cards', () => {
+    expect(cleanSave({ pack: [{ id: 'zeus' }] }).pack).toBeNull();
+    expect(cleanSave({ pack: Array(PACK_SIZE).fill({ id: 'fake' }) }).pack).toBeNull();
+  });
+});

@@ -3,14 +3,20 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Mythos mythology card collector, portable static project",
+  "description": "Mythos mythology card collector (TypeScript + Vite)",
   "engines": {
-    "node": ">=20"
+    "node": "^20.19.0 || >=22.12.0"
   },
   "scripts": {
-    "build": "node prepare-assets.mjs",
-    "dev": "node prepare-assets.mjs && node tools/serve.mjs",
-    "start": "node tools/serve.mjs",
-    "preview": "node tools/serve.mjs --port 4173"
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.3.4",
+    "vitest": "^5.0.4"
   }
 }

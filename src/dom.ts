@@ -1,0 +1,30 @@
+import { cards } from './cards';
+import { store } from './store';
+
+/** Query an element that must exist. */
+export function $<T extends HTMLElement = HTMLElement>(selector: string): T {
+  const el = document.querySelector<T>(selector);
+  if (!el) throw new Error(`Missing element: ${selector}`);
+  return el;
+}
+
+/** Query an element that may be absent. */
+export const $maybe = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector);
+
+export const $$ = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelectorAll<T>(selector);
+
+export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let toastTimer: ReturnType<typeof setTimeout> | undefined;
+
+export function toast(text: string): void {
+  clearTimeout(toastTimer);
+  const el = $('#toast');
+  el.textContent = text;
+  el.style.display = 'block';
+  toastTimer = setTimeout(() => (el.style.display = 'none'), 3500);
+}
+
+export function progress(): void {
+  $('#nav-count').textContent = `${Object.keys(store.save.owned).length} / ${cards.length}`;
+}
