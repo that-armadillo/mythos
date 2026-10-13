@@ -1,4 +1,5 @@
 import { olympus } from './data/olympus';
+import { cleanStories } from './stories';
 import type { Card, CopyResult, PackSlot, Rarity, Save, Treatment, TreatmentName } from './types';
 
 export const PACK_SIZE = 5;
@@ -70,7 +71,7 @@ export function addCopy(owned: Record<string, number>, id: string): { owned: Rec
 
 /** Validates untrusted saved data (localStorage) and migrates version 1 saves. */
 export function cleanSave(raw: unknown): Save {
-  const data = (raw ?? {}) as { owned?: Record<string, unknown>; pack?: unknown };
+  const data = (raw ?? {}) as { owned?: Record<string, unknown>; pack?: unknown; stories?: unknown };
   const owned: Record<string, number> = {};
   for (const c of cards) {
     const n = data.owned?.[c.id];
@@ -87,5 +88,5 @@ export function cleanSave(raw: unknown): Save {
       };
     });
   }
-  return { version: 2, owned, pack };
+  return { version: 2, owned, pack, stories: cleanStories(data.stories) };
 }

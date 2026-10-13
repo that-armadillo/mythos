@@ -84,7 +84,7 @@ describe('addCopy', () => {
 describe('cleanSave', () => {
   it('returns an empty version 2 save for missing or junk data', () => {
     for (const raw of [null, undefined, 42, 'x', [], { owned: 'nope' }]) {
-      expect(cleanSave(raw)).toEqual({ version: 2, owned: {}, pack: null });
+      expect(cleanSave(raw)).toEqual({ version: 2, owned: {}, pack: null, stories: {} });
     }
   });
 
