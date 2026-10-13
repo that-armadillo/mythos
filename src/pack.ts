@@ -1,4 +1,5 @@
 import { addCopy, getCard, makePack, nextTreatment, PACK_SIZE } from './cards';
+import { unlockedByPack } from './stories';
 import { cardHTML } from './card-view';
 import { $, $$, $maybe, progress, reducedMotion } from './dom';
 import { navigate } from './router';
@@ -336,6 +337,7 @@ export function summaryScreen(): void {
   $('#main').innerHTML = `<section class="pack-summary">`
     + `<div class="summary-heading"><span class="edition-label">AGE OF OLYMPUS</span><h1 tabindex="-1">Your pack</h1><p class="intro">Five legends added to your collection${discoveries}.</p></div>`
     + `<div class="summary-cards">${pack.map((p, i) => packItem(p, i)).join('')}</div>`
+    + unlockedByPack(pack, store.save.owned).map((s) => `<div class="story-banner" role="status"><span class="edition-label">STORY UNLOCKED</span><strong>${s.title}</strong><a class="secondary" href="#stories">Open Stories</a></div>`).join('')
     + `<div class="pack-actions"><button class="primary" id="another">Open another pack</button><a class="collection-link" href="#collection">View collection</a></div>`
     + `</section>`;
   $('#another').onclick = () => startPack();

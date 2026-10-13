@@ -1,6 +1,7 @@
 import { sets } from './cards';
 import { collection } from './collection';
 import { $, $$, $maybe, progress } from './dom';
+import { storiesScreen, storyScreen } from './story-view';
 import { cancelAutoReveal, cancelOpening, cancelPackCompletion, cancelStackTransition, opening, packScreen, startPack, summaryScreen, wrapperHTML } from './pack';
 import { hasUnfinishedPack, store } from './store';
 
@@ -48,7 +49,7 @@ export function navigate(): void {
   $('.site-header').inert = focused;
   $('footer').inert = focused;
 
-  const active = view === 'collection' ? 'collection' : ['packs', 'pack', 'pack-summary'].includes(view) ? 'packs' : 'home';
+  const active = view === 'collection' ? 'collection' : view === 'stories' || view.startsWith('story/') ? 'stories' : ['packs', 'pack', 'pack-summary'].includes(view) ? 'packs' : 'home';
   $$('nav a').forEach((a) => {
     const isActive = a.getAttribute('href') === `#${active}`;
     a.classList.toggle('active', isActive);
@@ -58,6 +59,11 @@ export function navigate(): void {
 
   if (view === 'collection') collection();
   else if (view === 'packs') packsScreen();
+  else if (view.startsWith('story/') && storyScreen(view.slice(6))) { /* rendered */ }
+  else if (view === 'stories' || view.startsWith('story/')) {
+    if (view !== 'stories') history.replaceState(null, '', '#stories');
+    storiesScreen();
+  }
   else if (view === 'pack-summary' && pack) summaryScreen();
   else if (view === 'pack' && pack) {
     if (!opening || !$maybe('.is-opening')) packScreen();

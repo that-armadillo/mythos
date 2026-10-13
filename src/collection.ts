@@ -1,6 +1,7 @@
 import { cards, getCard, nextTreatment, sets, setSize, treatment, treatments } from './cards';
 import { cardHTML } from './card-view';
 import { showDialog } from './dialogs';
+import { storiesForCard } from './stories';
 import { $, $$, progress } from './dom';
 import { store } from './store';
 import type { Card } from './types';
@@ -11,6 +12,15 @@ type Filter = (typeof FILTERS)[number];
 let filter: Filter = 'All';
 let ownedOnly = false;
 let collectionSet = 'olympus';
+let pendingDetail: string | null = null;
+
+/** Go to the collection and open this card's detail. */
+export function showCardInCollection(id: string): void {
+  pendingDetail = id;
+  filter = 'All';
+  ownedOnly = false;
+  location.hash = 'collection';
+}
 
 export function resetCollectionView(): void {
   filter = 'All';
@@ -68,6 +78,11 @@ export function collection(): void {
   };
   $$('[data-detail]').forEach((b) => (b.onclick = () => detail(b.dataset.detail!)));
   progress();
+  if (pendingDetail) {
+    const id = pendingDetail;
+    pendingDetail = null;
+    detail(id);
+  }
 }
 
 function detail(id: string): void {
@@ -82,7 +97,7 @@ function detail(id: string): void {
     + `<div class="detail-content">`
     + `<span class="edition-label">AGE OF OLYMPUS · ${String(c.number).padStart(2, '0')} / ${setSize(c.setId)}</span>`
     + `<h2>${c.name}</h2>`
-    + `<div class="detail-badges"><span>Rarity: ${c.rarity}</span><span>${c.category}</span><span>Greek</span></div>`
+    + `<div class="detail-badges"><span>Rarity: ${c.rarity}</span><span>${c.category}</span><span>Greek</span>${storiesForCard(c.id).map((s) => `<span>Story: ${s.title}</span>`).join('')}</div>`
     + `<h3>${c.subtitle}</h3><p class="mythology">${c.description}</p>`
     + `<div class="associations"><span>SYMBOLS & ASSOCIATIONS</span><p>${c.associations}</p></div>`
     + `<div class="treatment-detail">`
