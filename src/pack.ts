@@ -12,7 +12,7 @@ const LAST = PACK_SIZE - 1;
 /** Below this width the pack is shown as a tap-through stack instead of a row. */
 export const compactPack = window.matchMedia('(max-width: 1200px)');
 
-interface Opening { done: Promise<void>; resolve: () => void; timer?: ReturnType<typeof setTimeout> }
+interface Opening { done: Promise<void>; resolve: () => void; timer?: ReturnType<typeof setTimeout>; torn?: boolean }
 interface StackTransition { outgoing: HTMLElement; incoming: HTMLElement | null; resolve: () => void; timer: ReturnType<typeof setTimeout> }
 interface AutoReveal { cancelled: boolean; done: Promise<void> }
 
@@ -45,7 +45,7 @@ function finishOpening(): void {
   opening = null;
   const screen = $maybe('.is-opening');
   if (screen) {
-    screen.classList.remove('is-opening');
+    screen.classList.remove('is-opening', 'is-torn');
     screen.removeAttribute('aria-busy');
     announcePull('Pack opened.');
     screen.querySelector('.opening-overlay')?.remove();
@@ -57,11 +57,64 @@ function finishOpening(): void {
   done();
 }
 
-/** Open a new pack, or resume the unfinished one. Resolves when the opening animation ends. */
-export function startPack(): Promise<void> {
+/** Finish the rip (the strip flies off and the cards deal in), then end the opening. */
+export function completeTear(): void {
+  if (!opening || opening.torn) return;
+  opening.torn = true;
+  const screen = $maybe('.is-opening');
+  screen?.classList.add('is-torn');
+  screen?.querySelector<HTMLElement>('.opening-wrapper')?.classList.remove('dragging');
+  screen?.querySelector<HTMLElement>('.opening-wrapper')?.style.setProperty('--tear', '1');
+  opening.timer = setTimeout(finishOpening, 1800);
+}
+
+function bindTear(): void {
+  const wrapper = $('.opening-wrapper');
+  const strip = $('.foil-tear');
+  const set = (p: number) => wrapper.style.setProperty('--tear', String(p));
+  let drag: { x: number; p: number } | null = null;
+  const progressAt = (e: PointerEvent) => Math.min(1, Math.max(0, (e.clientX - drag!.x) / strip.getBoundingClientRect().width));
+  strip.onpointerdown = (e) => {
+    if (e.button !== 0 || opening?.torn) return;
+    drag = { x: e.clientX, p: 0 };
+    strip.setPointerCapture(e.pointerId);
+    wrapper.classList.add('dragging');
+  };
+  strip.onpointermove = (e) => {
+    if (!drag) return;
+    drag.p = progressAt(e);
+    set(drag.p);
+    // Mouse users open as soon as they pass the threshold; touch waits for release.
+    if (e.pointerType === 'mouse' && drag.p >= 0.85) {
+      drag = null;
+      completeTear();
+    }
+  };
+  strip.onpointerup = strip.onpointercancel = (e) => {
+    if (!drag) return;
+    const p = e.type === 'pointerup' ? progressAt(e) : 0;
+    drag = null;
+    wrapper.classList.remove('dragging');
+    if (p >= 0.85) completeTear();
+    else set(0);
+  };
+  strip.onkeydown = (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    completeTear();
+  };
+  $('.tear-open').onclick = completeTear;
+  $('.tear-open').focus({ preventScroll: true });
+}
+
+/** Open a new pack, or resume the unfinished one. Resolves when the opening ends: after the user tears the pack open, or at once with `auto`. */
+export function startPack({ auto = false } = {}): Promise<void> {
   cancelPackCompletion();
   if (autoRevealing) return autoRevealing.done;
-  if (opening) return opening.done;
+  if (opening) {
+    if (auto) completeTear();
+    return opening.done;
+  }
   const isNew = !store.save.pack || store.save.pack.every((p) => p.result);
   if (isNew) {
     store.save.pack = makePack();
@@ -79,14 +132,17 @@ export function startPack(): Promise<void> {
   location.hash = 'pack';
   navigate();
   if (opening) {
-    opening.timer = setTimeout(finishOpening, 1900);
+    if (auto) completeTear();
     return opening.done;
   }
   return Promise.resolve();
 }
 
 function openingHTML(): string {
-  return `<div class="opening-overlay" aria-hidden="true"><div class="opening-wrapper"><div class="foil-body">${wrapperHTML()}</div><div class="foil-tear"></div><div class="tear-light"></div></div></div>`;
+  return `<div class="opening-overlay"><div class="opening-wrapper"><div class="foil-body" aria-hidden="true">${wrapperHTML()}</div>`
+    + `<div class="tear-piece tear-rest" aria-hidden="true"><i></i></div><div class="tear-piece tear-lift" aria-hidden="true"><i></i></div><div class="tear-light" aria-hidden="true"></div>`
+    + `<div class="foil-tear" role="button" tabindex="0" aria-label="Tear open the pack"></div></div>`
+    + `<div class="tear-help"><p>Drag across the top to tear open</p><button class="secondary tear-open">Tear open</button></div></div>`;
 }
 
 // ---- Pack actions (wide layout) ----
@@ -251,7 +307,7 @@ async function revealAll(): Promise<void> {
     try {
       while (stackIndex < PACK_SIZE && !run.cancelled) {
         if (!store.save.pack![stackIndex].result) revealPositions([stackIndex]);
-        await new Promise((r) => setTimeout(r, reducedMotion() ? 0 : 430));
+        await new Promise((r) => setTimeout(r, reducedMotion() ? 0 : 1100));
         if (run.cancelled) return;
         await moveStack(stackIndex + 1);
       }
@@ -328,6 +384,7 @@ export function packScreen(): void {
   bindPackDeck();
   bindStackControls();
   bindPackActions();
+  if (opening && !opening.torn) bindTear();
 }
 
 export function summaryScreen(): void {
