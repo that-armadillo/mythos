@@ -105,7 +105,7 @@ export function storyScreen(id: string): boolean {
     ? `<div class="story-end"><span class="edition-label">THE END</span>`
       + `<h2>You reached \u201C${story.endings.find((e) => e.id === scene.ending)!.title}\u201D</h2>`
       + `<p class="story-end-count">${p.endings.length} of ${story.endings.length} endings found${p.endings.length === story.endings.length ? ' \u00b7 all found' : ''}</p>${endingsHTML(story, p, scene.ending)}`
-      + `<div class="pack-actions"><button class="primary" id="story-replay">${p.endings.length === story.endings.length ? 'Replay' : 'Replay to find another ending'}</button><a class="collection-link" href="#stories">Back to Stories</a></div></div>`
+      + `<div class="pack-actions"><button class="primary" id="story-replay">${p.endings.length === story.endings.length ? 'Replay' : 'Replay to find<i> another ending</i>'}</button><a class="collection-link" href="#stories">Back to Stories</a></div></div>`
     : '';
 
   $('#main').innerHTML = `<section class="story-screen">`
