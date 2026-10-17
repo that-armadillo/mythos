@@ -19,7 +19,7 @@ export function getCard(id: string): Card {
 }
 
 /** Percent chance per card slot; must sum to 100. */
-export const weights: Record<Rarity, number> = { Common: 45, Uncommon: 30, Rare: 17, Epic: 6, Legendary: 2 };
+export const weights: Record<Rarity, number> = { Common: 42, Uncommon: 30, Rare: 17, Epic: 8, Legendary: 3 };
 
 export const treatments: Treatment[] = [
   { name: 'Standard', copies: 1, description: 'A clean frame with engraved symbols.' },

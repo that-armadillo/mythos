@@ -30,8 +30,8 @@ describe('pull odds', () => {
   });
 
   it('maps the random roll onto rarity bands', () => {
-    // Bands: Common [0,45), Uncommon [45,75), Rare [75,92), Epic [92,98), Legendary [98,100)
-    const cases: [number, Rarity][] = [[0, 'Common'], [0.449, 'Common'], [0.45, 'Uncommon'], [0.75, 'Rare'], [0.92, 'Epic'], [0.98, 'Legendary'], [0.9999, 'Legendary']];
+    // Bands: Common [0,42), Uncommon [42,72), Rare [72,89), Epic [89,97), Legendary [97,100)
+    const cases: [number, Rarity][] = [[0, 'Common'], [0.419, 'Common'], [0.42, 'Uncommon'], [0.72, 'Rare'], [0.89, 'Epic'], [0.97, 'Legendary'], [0.9999, 'Legendary']];
     for (const [roll, rarity] of cases) expect(pullCard(sequence(roll, 0)).rarity).toBe(rarity);
   });
 
