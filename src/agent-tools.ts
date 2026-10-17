@@ -1,6 +1,6 @@
 // Exposes the game to browser AI agents via the experimental WebMCP API (document.modelContext), when available.
 import { cards, PACK_SIZE, treatment } from './cards';
-import { autoRevealing, opening, packScreen, revealPositions, startPack } from './pack';
+import { autoRevealing, completeTear, opening, packScreen, revealPositions, startPack } from './pack';
 import { store } from './store';
 
 interface AgentTool {
@@ -44,7 +44,7 @@ const tools: AgentTool[] = [
     name: 'start_pack_opening',
     description: 'Open or resume a five-card pack. Cards stay face down until revealed.',
     execute: async () => {
-      await startPack();
+      await startPack({ auto: true });
       if (!store.save.pack) throw new Error('The pack was cancelled.');
       return { cards: PACK_SIZE, revealed: store.save.pack.filter((p) => p.result).length };
     },
@@ -62,7 +62,10 @@ const tools: AgentTool[] = [
       if (!isPositionsInput(input)) throw new Error(`Provide one to ${PACK_SIZE} positions from 0 to ${PACK_SIZE - 1}.`);
       if (autoRevealing) throw new Error('Wait for automatic reveals to finish.');
       if (!store.save.pack) throw new Error('Start a pack first.');
-      if (opening) await opening.done;
+      if (opening) {
+        completeTear();
+        await opening.done;
+      }
       if (!store.save.pack) throw new Error('Start a pack first.');
       location.hash = 'pack';
       packScreen();
