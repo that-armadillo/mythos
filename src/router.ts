@@ -48,7 +48,7 @@ export function navigate(): void {
   cancelStackTransition();
   if (opening && view !== 'pack') cancelOpening();
 
-  const focused = view === 'pack' && !!pack;
+  const focused = (view === 'pack' || view === 'pack-summary') && !!pack;
   document.body.classList.toggle('pack-focus', focused);
   $('.site-header').inert = focused;
   $('footer').inert = focused;
