@@ -58,3 +58,6 @@ window.addEventListener('storage', (e) => {
 navigate();
 if (store.storageFailed) showSaveWarning();
 registerAgentTools();
+
+// Fetch every font weight up front so a late first use (e.g. on the pack summary) can't swap text mid-transition.
+for (const w of [400, 500, 600, 700]) for (const f of ['Cormorant Garamond', 'DM Sans']) void document.fonts.load(`${w} 1em "${f}"`);
