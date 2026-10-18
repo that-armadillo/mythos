@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addCopy, cards, cleanSave, copyResult, makePack, nextTreatment, PACK_SIZE, pullCard, treatment, weights } from './cards';
+import { addCopy, cards, cleanSave, copyResult, makePack, nextTreatment, PACK_SIZE, pullCard, sets, treatment, weights } from './cards';
 import { cardSymbol } from './symbols';
 import type { Rarity } from './types';
 
@@ -12,7 +12,6 @@ const sequence = (...values: number[]) => {
 describe('card data', () => {
   it('has unique ids and sequential numbers', () => {
     expect(new Set(cards.map((c) => c.id)).size).toBe(cards.length);
-    expect(cards.map((c) => c.number)).toEqual(cards.map((_, i) => i + 1));
   });
 
   it('has at least one card of every rarity', () => {
@@ -111,5 +110,12 @@ describe('cleanSave', () => {
   it('drops packs of the wrong size or with unknown cards', () => {
     expect(cleanSave({ pack: [{ id: 'zeus' }] }).pack).toBeNull();
     expect(cleanSave({ pack: Array(PACK_SIZE).fill({ id: 'fake' }) }).pack).toBeNull();
+  });
+});
+
+describe('sets', () => {
+  it('keeps card ids unique across sets and numbers each set from 1', () => {
+    expect(new Set(cards.map((c) => c.id)).size).toBe(cards.length);
+    for (const set of sets) expect(cards.filter((c) => c.setId === set.id).map((c) => c.number)).toEqual(Array.from({ length: set.cards }, (_, i) => i + 1));
   });
 });

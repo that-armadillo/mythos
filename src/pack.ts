@@ -1,9 +1,9 @@
-import { addCopy, getCard, makePack, nextTreatment, PACK_SIZE } from './cards';
+import { addCopy, getCard, makePack, nextTreatment, PACK_SIZE, latestSetId, setInfo, setName, splitName } from './cards';
 import { unlockedByPack } from './stories';
 import { cardHTML } from './card-view';
 import { $, $$, $maybe, progress, reducedMotion } from './dom';
 import { navigate } from './router';
-import { persist, store } from './store';
+import { hasUnfinishedPack, persist, store } from './store';
 import { seal } from './symbols';
 import type { PackSlot } from './types';
 
@@ -23,10 +23,17 @@ let packCompletion: ReturnType<typeof setTimeout> | undefined;
 let stackIndex = Math.max(0, store.save.pack?.findIndex((p) => !p.result) ?? 0);
 let swipedUntil = 0;
 
+/** True when this page load found a pack left half-open by an earlier visit; shown until the next reveal. */
+let resumeNotice = hasUnfinishedPack();
+
 const busy = () => !!(opening || stackTransition || autoRevealing);
 
-export function wrapperHTML(): string {
-  return `<div class="pack-display" role="img" aria-label="Sealed Age of Olympus booster pack"><div class="wrapper-face"><span class="wrapper-brand">MYTHOS</span><div class="seal">${seal.replace('0 0 100 105', '12 0 84 101')}</div><h2>AGE OF<br>OLYMPUS</h2><div class="pack-rule"></div><span class="wrapper-edition">VOL. I</span></div><span class="wrapper-notch" aria-hidden="true"></span></div>`;
+/** The set of the pack in progress, else the latest set. */
+const packSetId = () => (store.save.pack ? getCard(store.save.pack[0].id).setId : latestSetId);
+const packSetName = () => setName(packSetId());
+
+export function wrapperHTML(setId = packSetId()): string {
+  return `<div class="pack-display" role="img" aria-label="Sealed ${setName(setId)} booster pack"><div class="wrapper-face"><span class="wrapper-brand">MYTHOS</span><div class="seal">${seal.replace('0 0 100 105', '12 0 84 101')}</div><h2>${splitName(setInfo(setId).name).join('<br>').toUpperCase()}</h2><div class="pack-rule"></div><span class="wrapper-edition">VOL. ${setInfo(setId).volume}</span></div><span class="wrapper-notch" aria-hidden="true"></span></div>`;
 }
 
 // ---- Opening animation ----
@@ -108,7 +115,7 @@ function bindTear(): void {
 }
 
 /** Open a new pack, or resume the unfinished one. Resolves when the opening ends: after the user tears the pack open, or at once with `auto`. */
-export function startPack({ auto = false } = {}): Promise<void> {
+export function startPack({ auto = false, setId = latestSetId } = {}): Promise<void> {
   cancelPackCompletion();
   if (autoRevealing) return autoRevealing.done;
   if (opening) {
@@ -117,7 +124,7 @@ export function startPack({ auto = false } = {}): Promise<void> {
   }
   const isNew = !store.save.pack || store.save.pack.every((p) => p.result);
   if (isNew) {
-    store.save.pack = makePack();
+    store.save.pack = makePack(Math.random, setId);
     stackIndex = 0;
     persist();
     if (!reducedMotion()) {
@@ -366,6 +373,12 @@ function bindPackDeck(): void {
   };
 }
 
+function resumeNoticeHTML(revealed: number): string {
+  if (!resumeNotice) return '';
+  const kept = revealed ? `The ${revealed} you already revealed ${revealed === 1 ? 'is' : 'are'} in your collection.` : 'Nothing is lost.';
+  return `<p class="resume-notice" role="status">Your last pack was interrupted. A pack must be finished once opened, so it was saved for you. ${kept}</p>`;
+}
+
 export function packScreen(): void {
   cancelStackTransition();
   const pack = store.save.pack!;
@@ -374,7 +387,8 @@ export function packScreen(): void {
   stackIndex = Math.min(LAST, Math.max(0, stackIndex));
   const deckLabel = stack ? 'aria-label="Tap the top card to reveal it, then tap again to continue" tabindex="0"' : '';
   $('#main').innerHTML = `<section aria-label="Open your pack" class="pack-screen ${stack ? 'stack-screen' : ''} ${opening ? 'is-opening' : ''}" ${opening ? 'aria-busy="true"' : ''}>`
-    + `<div class="pack-heading"><span class="pack-session-label">YOUR PACK</span><span class="edition-label">AGE OF OLYMPUS</span><span class="pack-counter">${revealed} / ${PACK_SIZE} revealed</span></div>`
+    + `<div class="pack-heading"><span class="pack-session-label">YOUR PACK</span><span class="edition-label">${packSetName().toUpperCase()}</span><span class="pack-counter">${revealed} / ${PACK_SIZE} revealed</span></div>`
+    + resumeNoticeHTML(revealed)
     + `<div class="pull-announcement visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>`
     + `<div class="pack-stage ${stack ? 'stack-stage' : ''}">${opening ? openingHTML() : ''}`
     + `<div class="pack-cards ${stack ? 'card-stack' : ''}" ${deckLabel}>${pack.map((p, i) => packItem(p, i, false, stack)).join('')}</div></div>`
@@ -392,7 +406,7 @@ export function summaryScreen(): void {
   const newCount = pack.filter((p) => p.result?.isNew).length;
   const discoveries = newCount ? ` · ${newCount} new ${newCount === 1 ? 'discovery' : 'discoveries'}` : '';
   $('#main').innerHTML = `<section class="pack-summary">`
-    + `<div class="summary-heading"><span class="edition-label">AGE OF OLYMPUS</span><h1 tabindex="-1">Your pack</h1><p class="intro">Five legends added to your collection${discoveries}.</p></div>`
+    + `<div class="summary-heading"><span class="edition-label">${packSetName().toUpperCase()}</span><h1 tabindex="-1">Your pack</h1><p class="intro">Five legends added to your collection${discoveries}.</p></div>`
     + `<div class="summary-cards">${pack.map((p, i) => packItem(p, i)).join('')}</div>`
     + unlockedByPack(pack, store.save.owned).map((s) => `<div class="story-banner" role="status"><span class="edition-label">STORY UNLOCKED</span><strong>${s.title}</strong><a class="secondary" href="#stories">Open Stories</a></div>`).join('')
     + `<div class="pack-actions"><button class="primary" id="another">Open another pack</button><a class="collection-link" href="#collection">View collection</a></div>`
@@ -507,6 +521,7 @@ export function revealPositions(positions: number[], announce = true): PackSlot[
     pack[i].result = added.result;
   }
   if (fresh.length) {
+    resumeNotice = false;
     persist();
     refreshPack(fresh);
     progress();

@@ -7,7 +7,7 @@ Static card-collector game: TypeScript + Vite, no backend, save in localStorage 
 - Before every commit: `npx vitest run` and `npx tsc --noEmit`.
 
 ## Where things live
-- `src/data/olympus.ts`: cards (each has `rarity`). Olympus is hardcoded; there is no set-definition shape yet.
+- `src/data/olympus.ts`: cards (each has `rarity`). `src/cards.ts` `setDefs` is the set registry: add a set by importing its data and appending an entry (ids unique across sets). `cards`, `sets`, `setSize`, `setName` derive from it. Card backs read name, volume and ink colour from the entry, and carry a `set-<id>` class for set-specific CSS. `makePack(random, setId)` draws from one set (default: the `latest` one); pack size is global (every set is the same size). `weights` and stories are still global, not per set.
 - `src/cards.ts` `weights`: pack odds, must sum to 100. If changed, update the roll-band cases in `src/cards.test.ts`. The odds dialog (`src/main.ts`) is generated from `weights`.
 - `src/data/stories/*.ts` + `src/stories.ts` (`stories` array): story data and logic. `src/story-view.ts`: UI. Types in `src/types.ts`.
 - `src/style.css`, `index.html`: minified onto very long lines. Grep, read around the line, and append new rules at the end rather than rewriting.
@@ -18,6 +18,11 @@ Copy the shape of `src/data/stories/theseus.ts` and add it to `stories`. `src/st
 - every scene has either choices or an `ending`; every choice links to a real scene
 - every ending is reachable with the core cards plus its `needs`; the story can be finished with core only; all scenes are reachable with every card
 - Core = 3 cards to unlock. Mix rarities so some stories unlock early. Put real sources in `lore`, and say when a scene is the game's own invention.
+
+## Adding a set
+1. New `src/data/<set>.ts` with the cards (order = collector number, ids unique across sets).
+2. Append an entry to `setDefs` in `src/cards.ts`: `id`, `name`, `volume`, `backInk`, `blurb`, `data`; move `latest: true` to the newest set.
+3. Optional: CSS under `.set-<id>` for a different card back. Stories and odds stay global.
 
 ## Rules
 - Rarity tiers: each tier smaller than the one below (Legendary 3, Epic 5, Rare 8, Uncommon 8, Common 12). Odds Common 42 / Uncommon 30 / Rare 17 / Epic 8 / Legendary 3. Lore and rarity calls are the user's, so ask before changing them.
@@ -31,4 +36,4 @@ Copy the shape of `src/data/stories/theseus.ts` and add it to `stories`. `src/st
 - Untested: touch drag, wide-layout mouse drag, keyboard Enter/Space on the pack strip, resizing mid-opening (`compactPack`).
 
 ## Roadmap
-Set architecture (move Olympus to a set definition), save export/import + migration, collection search/sort/missing view, more tests (pack, treatment, story unlock), deploy (Vercel).
+Per-set packs/odds/stories (when a second set exists), save export/import + migration, collection search/sort/missing view, more tests (pack, treatment, story unlock), deploy (Vercel).
