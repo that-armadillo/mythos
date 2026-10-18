@@ -628,3 +628,7 @@ footer{margin-top:20px}
 @media(max-width:650px){.summary-view{--hh:74px}}
 @media(max-width:370px){.summary-view{--hh:112px}}
 .pack-summary .summary-cards{will-change:transform}
+@media(min-width:1201px){
+/* cap the row so card + labels + Reveal all fit the window height; summary matches so the glide lines up */
+.pack-cards,.summary-cards{max-width:min(1520px,calc((100svh - 380px)*2.8 + 80px));margin-left:auto;margin-right:auto}
+}

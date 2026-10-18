@@ -407,6 +407,7 @@ export function summaryScreen(): void {
   const discoveries = newCount ? ` · ${newCount} new ${newCount === 1 ? 'discovery' : 'discoveries'}` : '';
   const from = $maybe('.pack-cards')?.getBoundingClientRect().top;
   const labelFrom = $maybe('.pack-heading .edition-label')?.getBoundingClientRect().top;
+  const titleFrom = $maybe('.pack-session-label')?.getBoundingClientRect();
   $('#main').innerHTML = `<section class="pack-summary">`
     + `<div class="summary-heading"><span class="edition-label">${packSetName().toUpperCase()}</span><h1 tabindex="-1">Your pack</h1><p class="intro">Five legends added to your collection${discoveries}.</p></div>`
     + `<div class="summary-cards">${pack.map((p, i) => packItem(p, i)).join('')}</div>`
@@ -422,7 +423,14 @@ export function summaryScreen(): void {
     $('.summary-cards').animate([{ transform: `translateY(${delta}px)` }, { transform: 'none' }], glide);
     const label = $('.summary-heading .edition-label');
     if (labelFrom !== undefined) label.animate([{ transform: `translateY(${labelFrom - label.getBoundingClientRect().top}px)` }, { transform: 'none' }], glide);
-    $$('.summary-heading h1, .summary-heading .intro').forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 300, fill: 'backwards' }));
+    const title = $('.summary-heading h1');
+    if (titleFrom) {
+      // "YOUR PACK" grows into the title instead of disappearing
+      const to = title.getBoundingClientRect();
+      const box = { transformOrigin: 'left top' };
+      title.animate([{ ...box, opacity: 0.4, transform: `translate(${titleFrom.left - to.left}px, ${titleFrom.top - to.top}px) scale(${titleFrom.height / to.height})` }, { ...box, opacity: 1, transform: 'none' }], glide);
+    }
+    $$('.summary-heading .intro').forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 400, fill: 'backwards' }));
   }
 }
 
