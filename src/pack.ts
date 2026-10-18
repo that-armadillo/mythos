@@ -406,6 +406,7 @@ export function summaryScreen(): void {
   const newCount = pack.filter((p) => p.result?.isNew).length;
   const discoveries = newCount ? ` · ${newCount} new ${newCount === 1 ? 'discovery' : 'discoveries'}` : '';
   const from = $maybe('.pack-cards')?.getBoundingClientRect().top;
+  const labelFrom = $maybe('.pack-heading .edition-label')?.getBoundingClientRect().top;
   $('#main').innerHTML = `<section class="pack-summary">`
     + `<div class="summary-heading"><span class="edition-label">${packSetName().toUpperCase()}</span><h1 tabindex="-1">Your pack</h1><p class="intro">Five legends added to your collection${discoveries}.</p></div>`
     + `<div class="summary-cards">${pack.map((p, i) => packItem(p, i)).join('')}</div>`
@@ -414,11 +415,14 @@ export function summaryScreen(): void {
     + `</section>`;
   $('#another').onclick = () => startPack();
   $('.summary-heading h1').focus({ preventScroll: true });
-  // wide layout: the heading arrives above the cards, so glide them down instead of jumping
+  // wide layout: the heading arrives above the cards, so glide the label and cards down instead of jumping
   const delta = from === undefined ? 0 : from - $('.summary-cards').getBoundingClientRect().top;
   if (delta && !reducedMotion()) {
-    $('.summary-cards').animate([{ transform: `translateY(${delta}px)` }, { transform: 'none' }], { duration: 1100, delay: 300, fill: 'backwards', easing: 'cubic-bezier(.45,0,.2,1)' });
-    $('.summary-heading').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: 700, fill: 'backwards' });
+    const glide = { duration: 1100, easing: 'cubic-bezier(.45,0,.2,1)' };
+    $('.summary-cards').animate([{ transform: `translateY(${delta}px)` }, { transform: 'none' }], glide);
+    const label = $('.summary-heading .edition-label');
+    if (labelFrom !== undefined) label.animate([{ transform: `translateY(${labelFrom - label.getBoundingClientRect().top}px)` }, { transform: 'none' }], glide);
+    $$('.summary-heading h1, .summary-heading .intro').forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 300, fill: 'backwards' }));
   }
 }
 

@@ -622,7 +622,7 @@ footer{margin-top:20px}
 
 .pack-focus .pack-summary{width:100%}
 .summary-view{--hh:92px}
-.summary-view .site-header{position:absolute;top:0;left:0;right:0;animation:header-in .8s .45s both}
+.summary-view .site-header{position:absolute;top:0;left:0;right:0;animation:header-in .6s .3s both}
 .summary-view #main{box-sizing:border-box;padding-top:var(--hh)}
 @keyframes header-in{from{opacity:0}}
 @media(max-width:650px){.summary-view{--hh:74px}}
