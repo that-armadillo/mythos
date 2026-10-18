@@ -2,7 +2,7 @@ import { latestSetId, PACK_SIZE, setInfo, sets, splitName } from './cards';
 import { collection } from './collection';
 import { $, $$, $maybe, progress } from './dom';
 import { storiesScreen, storyScreen } from './story-view';
-import { cancelAutoReveal, cancelOpening, cancelPackCompletion, cancelStackTransition, opening, packScreen, startPack, summaryScreen, wrapperHTML } from './pack';
+import { cancelAutoReveal, cancelOpening, cancelPackCompletion, cancelStackTransition, opening, packScreen, snapshotPackLayout, startPack, summaryScreen, wrapperHTML } from './pack';
 import { store } from './store';
 
 const homeTemplate = $('#main').innerHTML;
@@ -33,6 +33,7 @@ function packsScreen(): void {
 
 /** Render the screen for the current URL hash. An unfinished pack always takes over. */
 export function navigate(): void {
+  snapshotPackLayout();
   cancelPackCompletion();
   let view = location.hash.slice(1) || 'home';
   const pack = store.save.pack;

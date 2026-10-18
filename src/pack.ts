@@ -401,13 +401,22 @@ export function packScreen(): void {
   if (opening && !opening.torn) bindTear();
 }
 
+/** Remember where the pack screen's cards and labels are, before the router changes the page layout. */
+let packLayout: { cards?: number; label?: number; title?: DOMRect } = {};
+export function snapshotPackLayout(): void {
+  packLayout = {
+    cards: $maybe('.pack-cards')?.getBoundingClientRect().top,
+    label: $maybe('.pack-heading .edition-label')?.getBoundingClientRect().top,
+    title: $maybe('.pack-session-label')?.getBoundingClientRect(),
+  };
+}
+
 export function summaryScreen(): void {
   const pack = store.save.pack!;
   const newCount = pack.filter((p) => p.result?.isNew).length;
   const discoveries = newCount ? ` · ${newCount} new ${newCount === 1 ? 'discovery' : 'discoveries'}` : '';
-  const from = $maybe('.pack-cards')?.getBoundingClientRect().top;
-  const labelFrom = $maybe('.pack-heading .edition-label')?.getBoundingClientRect().top;
-  const titleFrom = $maybe('.pack-session-label')?.getBoundingClientRect();
+  const { cards: from, label: labelFrom, title: titleFrom } = packLayout;
+  packLayout = {};
   $('#main').innerHTML = `<section class="pack-summary">`
     + `<div class="summary-heading"><span class="edition-label">${packSetName().toUpperCase()}</span><h1 tabindex="-1">Your pack</h1><p class="intro">Five legends added to your collection${discoveries}.</p></div>`
     + `<div class="summary-cards">${pack.map((p, i) => packItem(p, i)).join('')}</div>`
