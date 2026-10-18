@@ -1,4 +1,4 @@
-import { cards, getCard, nextTreatment, sets, setSize, treatment, treatments } from './cards';
+import { cards, getCard, nextTreatment, sets, setName, setSize, treatment, treatments } from './cards';
 import { cardHTML } from './card-view';
 import { showDialog } from './dialogs';
 import { storiesForCard } from './stories';
@@ -95,7 +95,7 @@ function detail(id: string): void {
   showDialog($<HTMLDialogElement>('#detail'), `<div class="detail-layout">`
     + `<div class="detail-card">${cardHTML(c, count, { hidden: !count })}</div>`
     + `<div class="detail-content">`
-    + `<span class="edition-label">AGE OF OLYMPUS · ${String(c.number).padStart(2, '0')} / ${setSize(c.setId)}</span>`
+    + `<span class="edition-label">${setName(c.setId).toUpperCase()} · ${String(c.number).padStart(2, '0')} / ${setSize(c.setId)}</span>`
     + `<h2>${c.name}</h2>`
     + `<div class="detail-badges"><span>Rarity: ${c.rarity}</span><span>${c.category}</span><span>Greek</span>${storiesForCard(c.id).map((s) => `<span>Story: ${s.title}</span>`).join('')}</div>`
     + `<h3>${c.subtitle}</h3><p class="mythology">${c.description}</p>`

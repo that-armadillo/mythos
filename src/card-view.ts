@@ -1,4 +1,4 @@
-import { setSize, treatment } from './cards';
+import { setInfo, setSize, treatment } from './cards';
 import { cardSymbol } from './symbols';
 import type { Card, Rarity } from './types';
 
@@ -7,8 +7,9 @@ const rarityMarks: Record<Rarity, string> = { Common: '◇', Uncommon: '◈', Ra
 const cornerMark = (side: 'left' | 'right') =>
   `<svg class="corner-mark corner-${side}" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m8 2 6 6-6 6-6-6z" stroke="currentColor" stroke-width="1.3"/></svg>`;
 
-function cardBack(): string {
-  return `<div class="card card-back"><div class="back-inner"><div class="back-art"><span class="back-wordmark">MYTHOS</span></div><div class="back-set">AGE OF OLYMPUS</div><div class="back-edition">VOL. I</div></div></div>`;
+function cardBack(c: Card): string {
+  const set = setInfo(c.setId);
+  return `<div class="card card-back set-${c.setId}" style="--ink:${set.backInk}"><div class="back-inner"><div class="back-art"><span class="back-wordmark">MYTHOS</span></div><div class="back-set">${set.name.toUpperCase()}</div><div class="back-edition">VOL. ${set.volume}</div></div></div>`;
 }
 
 interface CardOptions {
@@ -18,7 +19,7 @@ interface CardOptions {
 }
 
 export function cardHTML(c: Card, count = 0, { hidden = false, back = false, showTreatment = true }: CardOptions = {}): string {
-  if (back) return cardBack();
+  if (back) return cardBack(c);
   const cosmetic = !hidden && showTreatment ? treatment(count) : 'Standard';
   return `<div class="card category-${c.category.toLowerCase()} rarity-${c.rarity.toLowerCase()} treatment-${cosmetic.toLowerCase()} ${hidden ? 'unowned' : ''}">`
     + `<div class="treatment-engraving" aria-hidden="true"></div>`

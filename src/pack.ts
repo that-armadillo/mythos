@@ -1,4 +1,4 @@
-import { addCopy, getCard, makePack, nextTreatment, PACK_SIZE } from './cards';
+import { addCopy, getCard, makePack, nextTreatment, PACK_SIZE, packSetName } from './cards';
 import { unlockedByPack } from './stories';
 import { cardHTML } from './card-view';
 import { $, $$, $maybe, progress, reducedMotion } from './dom';
@@ -26,7 +26,7 @@ let swipedUntil = 0;
 const busy = () => !!(opening || stackTransition || autoRevealing);
 
 export function wrapperHTML(): string {
-  return `<div class="pack-display" role="img" aria-label="Sealed Age of Olympus booster pack"><div class="wrapper-face"><span class="wrapper-brand">MYTHOS</span><div class="seal">${seal.replace('0 0 100 105', '12 0 84 101')}</div><h2>AGE OF<br>OLYMPUS</h2><div class="pack-rule"></div><span class="wrapper-edition">VOL. I</span></div><span class="wrapper-notch" aria-hidden="true"></span></div>`;
+  return `<div class="pack-display" role="img" aria-label="Sealed ${packSetName()} booster pack"><div class="wrapper-face"><span class="wrapper-brand">MYTHOS</span><div class="seal">${seal.replace('0 0 100 105', '12 0 84 101')}</div><h2>AGE OF<br>OLYMPUS</h2><div class="pack-rule"></div><span class="wrapper-edition">VOL. I</span></div><span class="wrapper-notch" aria-hidden="true"></span></div>`;
 }
 
 // ---- Opening animation ----
@@ -374,7 +374,7 @@ export function packScreen(): void {
   stackIndex = Math.min(LAST, Math.max(0, stackIndex));
   const deckLabel = stack ? 'aria-label="Tap the top card to reveal it, then tap again to continue" tabindex="0"' : '';
   $('#main').innerHTML = `<section aria-label="Open your pack" class="pack-screen ${stack ? 'stack-screen' : ''} ${opening ? 'is-opening' : ''}" ${opening ? 'aria-busy="true"' : ''}>`
-    + `<div class="pack-heading"><span class="pack-session-label">YOUR PACK</span><span class="edition-label">AGE OF OLYMPUS</span><span class="pack-counter">${revealed} / ${PACK_SIZE} revealed</span></div>`
+    + `<div class="pack-heading"><span class="pack-session-label">YOUR PACK</span><span class="edition-label">${packSetName().toUpperCase()}</span><span class="pack-counter">${revealed} / ${PACK_SIZE} revealed</span></div>`
     + `<div class="pull-announcement visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>`
     + `<div class="pack-stage ${stack ? 'stack-stage' : ''}">${opening ? openingHTML() : ''}`
     + `<div class="pack-cards ${stack ? 'card-stack' : ''}" ${deckLabel}>${pack.map((p, i) => packItem(p, i, false, stack)).join('')}</div></div>`
@@ -392,7 +392,7 @@ export function summaryScreen(): void {
   const newCount = pack.filter((p) => p.result?.isNew).length;
   const discoveries = newCount ? ` · ${newCount} new ${newCount === 1 ? 'discovery' : 'discoveries'}` : '';
   $('#main').innerHTML = `<section class="pack-summary">`
-    + `<div class="summary-heading"><span class="edition-label">AGE OF OLYMPUS</span><h1 tabindex="-1">Your pack</h1><p class="intro">Five legends added to your collection${discoveries}.</p></div>`
+    + `<div class="summary-heading"><span class="edition-label">${packSetName().toUpperCase()}</span><h1 tabindex="-1">Your pack</h1><p class="intro">Five legends added to your collection${discoveries}.</p></div>`
     + `<div class="summary-cards">${pack.map((p, i) => packItem(p, i)).join('')}</div>`
     + unlockedByPack(pack, store.save.owned).map((s) => `<div class="story-banner" role="status"><span class="edition-label">STORY UNLOCKED</span><strong>${s.title}</strong><a class="secondary" href="#stories">Open Stories</a></div>`).join('')
     + `<div class="pack-actions"><button class="primary" id="another">Open another pack</button><a class="collection-link" href="#collection">View collection</a></div>`

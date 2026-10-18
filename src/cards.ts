@@ -4,11 +4,21 @@ import type { Card, CopyResult, PackSlot, Rarity, Save, Treatment, TreatmentName
 
 export const PACK_SIZE = 5;
 
-export const cards: Card[] = olympus.map((c, i) => ({ ...c, setId: 'olympus', number: i + 1 }));
+/** To add a set: import its card data and append one entry here. Card ids must be unique across sets. */
+const setDefs = [{ id: 'olympus', name: 'Age of Olympus', volume: 'I', backInk: '#cbbb90', data: olympus, packSize: PACK_SIZE, latest: true }];
+
+export const cards: Card[] = setDefs.flatMap((set) => set.data.map((c, i) => ({ ...c, setId: set.id, number: i + 1 })));
 
 export const setSize = (setId: string) => cards.filter((c) => c.setId === setId).length;
 
-export const sets = [{ id: 'olympus', name: 'Age of Olympus', cards: setSize('olympus'), packSize: PACK_SIZE, latest: true }];
+export const sets = setDefs.map(({ data, ...set }) => ({ ...set, cards: data.length }));
+
+export const setInfo = (setId: string) => sets.find((s) => s.id === setId)!;
+
+export const setName = (setId: string) => setInfo(setId).name;
+
+/** Packs still draw from every set; the pack screens are labelled with the latest one. */
+export const packSetName = () => setName(sets.find((s) => s.latest)!.id);
 
 const byId = new Map(cards.map((c) => [c.id, c]));
 
