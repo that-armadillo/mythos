@@ -405,6 +405,7 @@ export function summaryScreen(): void {
   const pack = store.save.pack!;
   const newCount = pack.filter((p) => p.result?.isNew).length;
   const discoveries = newCount ? ` · ${newCount} new ${newCount === 1 ? 'discovery' : 'discoveries'}` : '';
+  const from = $maybe('.pack-cards')?.getBoundingClientRect().top;
   $('#main').innerHTML = `<section class="pack-summary">`
     + `<div class="summary-heading"><span class="edition-label">${packSetName().toUpperCase()}</span><h1 tabindex="-1">Your pack</h1><p class="intro">Five legends added to your collection${discoveries}.</p></div>`
     + `<div class="summary-cards">${pack.map((p, i) => packItem(p, i)).join('')}</div>`
@@ -413,6 +414,12 @@ export function summaryScreen(): void {
     + `</section>`;
   $('#another').onclick = () => startPack();
   $('.summary-heading h1').focus({ preventScroll: true });
+  // wide layout: the heading arrives above the cards, so glide them down instead of jumping
+  const delta = from === undefined ? 0 : from - $('.summary-cards').getBoundingClientRect().top;
+  if (delta && !reducedMotion()) {
+    $('.summary-cards').animate([{ transform: `translateY(${delta}px)` }, { transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    $('.summary-heading').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 200, fill: 'backwards' });
+  }
 }
 
 // ---- Card items ----
