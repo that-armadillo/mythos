@@ -23,7 +23,7 @@ let packCompletion: ReturnType<typeof setTimeout> | undefined;
 let stackIndex = Math.max(0, store.save.pack?.findIndex((p) => !p.result) ?? 0);
 let swipedUntil = 0;
 
-/** True when this page load found a pack left half-open by an earlier visit; shown once. */
+/** True when this page load found a pack left half-open by an earlier visit; shown until the next reveal. */
 let resumeNotice = hasUnfinishedPack();
 
 const busy = () => !!(opening || stackTransition || autoRevealing);
@@ -375,7 +375,6 @@ function bindPackDeck(): void {
 
 function resumeNoticeHTML(revealed: number): string {
   if (!resumeNotice) return '';
-  resumeNotice = false;
   const kept = revealed ? `The ${revealed} you already revealed ${revealed === 1 ? 'is' : 'are'} in your collection.` : 'Nothing is lost.';
   return `<p class="resume-notice" role="status">Your last pack was interrupted. A pack must be finished once opened, so it was saved for you. ${kept}</p>`;
 }
@@ -522,6 +521,7 @@ export function revealPositions(positions: number[], announce = true): PackSlot[
     pack[i].result = added.result;
   }
   if (fresh.length) {
+    resumeNotice = false;
     persist();
     refreshPack(fresh);
     progress();
