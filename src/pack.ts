@@ -417,8 +417,8 @@ export function summaryScreen(): void {
   // wide layout: the heading arrives above the cards, so glide them down instead of jumping
   const delta = from === undefined ? 0 : from - $('.summary-cards').getBoundingClientRect().top;
   if (delta && !reducedMotion()) {
-    $('.summary-cards').animate([{ transform: `translateY(${delta}px)` }, { transform: 'none' }], { duration: 1100, delay: 150, fill: 'backwards', easing: 'cubic-bezier(.45,0,.2,1)' });
-    $('.summary-heading').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: 550, fill: 'backwards' });
+    $('.summary-cards').animate([{ transform: `translateY(${delta}px)` }, { transform: 'none' }], { duration: 1100, delay: 300, fill: 'backwards', easing: 'cubic-bezier(.45,0,.2,1)' });
+    $('.summary-heading').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: 700, fill: 'backwards' });
   }
 }
 
