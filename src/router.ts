@@ -1,4 +1,4 @@
-import { PACK_SIZE, sets } from './cards';
+import { latestSetId, PACK_SIZE, sets } from './cards';
 import { collection } from './collection';
 import { $, $$, $maybe, progress } from './dom';
 import { storiesScreen, storyScreen } from './story-view';
@@ -9,7 +9,7 @@ const homeTemplate = $('#main').innerHTML;
 
 function home(): void {
   $('#main').innerHTML = homeTemplate;
-  $('#home-pack-display').innerHTML = wrapperHTML();
+  $('#home-pack-display').innerHTML = wrapperHTML(latestSetId);
   const open = $('#open-pack');
   open.textContent = hasUnfinishedPack() ? 'Continue pack' : 'Open pack';
   open.onclick = () => startPack();

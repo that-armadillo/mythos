@@ -3,7 +3,7 @@ import { unlockedByPack } from './stories';
 import { cardHTML } from './card-view';
 import { $, $$, $maybe, progress, reducedMotion } from './dom';
 import { navigate } from './router';
-import { persist, store } from './store';
+import { hasUnfinishedPack, persist, store } from './store';
 import { seal } from './symbols';
 import type { PackSlot } from './types';
 
@@ -22,6 +22,9 @@ let stackTransition: StackTransition | null = null;
 let packCompletion: ReturnType<typeof setTimeout> | undefined;
 let stackIndex = Math.max(0, store.save.pack?.findIndex((p) => !p.result) ?? 0);
 let swipedUntil = 0;
+
+/** True when this page load found a pack left half-open by an earlier visit; shown once. */
+let resumeNotice = hasUnfinishedPack();
 
 const busy = () => !!(opening || stackTransition || autoRevealing);
 
@@ -370,6 +373,13 @@ function bindPackDeck(): void {
   };
 }
 
+function resumeNoticeHTML(revealed: number): string {
+  if (!resumeNotice) return '';
+  resumeNotice = false;
+  const kept = revealed ? `The ${revealed} you already revealed ${revealed === 1 ? 'is' : 'are'} in your collection.` : 'Nothing is lost.';
+  return `<p class="resume-notice" role="status">Your last pack was interrupted. A pack must be finished once opened, so it was saved for you. ${kept}</p>`;
+}
+
 export function packScreen(): void {
   cancelStackTransition();
   const pack = store.save.pack!;
@@ -379,6 +389,7 @@ export function packScreen(): void {
   const deckLabel = stack ? 'aria-label="Tap the top card to reveal it, then tap again to continue" tabindex="0"' : '';
   $('#main').innerHTML = `<section aria-label="Open your pack" class="pack-screen ${stack ? 'stack-screen' : ''} ${opening ? 'is-opening' : ''}" ${opening ? 'aria-busy="true"' : ''}>`
     + `<div class="pack-heading"><span class="pack-session-label">YOUR PACK</span><span class="edition-label">${packSetName().toUpperCase()}</span><span class="pack-counter">${revealed} / ${PACK_SIZE} revealed</span></div>`
+    + resumeNoticeHTML(revealed)
     + `<div class="pull-announcement visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>`
     + `<div class="pack-stage ${stack ? 'stack-stage' : ''}">${opening ? openingHTML() : ''}`
     + `<div class="pack-cards ${stack ? 'card-stack' : ''}" ${deckLabel}>${pack.map((p, i) => packItem(p, i, false, stack)).join('')}</div></div>`
