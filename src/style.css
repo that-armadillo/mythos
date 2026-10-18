@@ -402,7 +402,7 @@ footer{margin-top:20px}
 }
 
 /* A pack is a focused reveal session, followed by its recap. */
-.pack-focus .site-header,.pack-focus>footer{display:none}
+.pack-focus:not(.summary-view) .site-header,.pack-focus>footer{display:none}
 .pack-focus .pack-screen{padding-top:32px}
 .pack-session-label{font-size:11px;letter-spacing:1.2px;color:var(--muted)}
 .fresh .card-display>.card{animation-duration:360ms;animation-timing-function:cubic-bezier(.3,.2,.3,1)}
@@ -619,3 +619,22 @@ footer{margin-top:20px}
 #story-replay i{font-style:normal}
 @media(max-width:420px){#story-replay{display:flex;flex-direction:column;gap:0;line-height:1.3;white-space:normal}}
 .resume-notice{margin:40px auto 0;max-width:560px;font-size:14px;text-align:center;padding:10px 14px;border:1px solid #697653;color:var(--ink,#d0bb89)}
+
+.pack-focus .pack-summary{width:100%}
+.summary-view{--hh:92px}
+.summary-view .site-header{position:absolute;top:0;left:0;right:0;animation:header-in .6s .3s both}
+.summary-view #main{box-sizing:border-box;padding-top:var(--hh)}
+@keyframes header-in{from{opacity:0}}
+@media(max-width:650px){.summary-view{--hh:74px}}
+@media(max-width:370px){.summary-view{--hh:112px}}
+@media(min-width:1201px){
+/* cap the row so card + labels + Reveal all fit the window height; summary matches so the glide lines up */
+.pack-cards,.summary-cards{max-width:min(1520px,calc((100svh - 380px)*2.8 + 80px));margin-left:auto;margin-right:auto}
+}
+@media(min-width:1201px){
+.is-opening #reveal-all{visibility:hidden}
+.pack-cards{margin-bottom:12px}
+.pack-cards .pull-info{padding-top:10px}
+.pack-cards .pull-badges{min-height:52px}
+.pack-screen .pack-actions{min-height:50px}
+}

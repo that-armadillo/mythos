@@ -2,7 +2,7 @@ import { latestSetId, PACK_SIZE, setInfo, sets, splitName } from './cards';
 import { collection } from './collection';
 import { $, $$, $maybe, progress } from './dom';
 import { storiesScreen, storyScreen } from './story-view';
-import { cancelAutoReveal, cancelOpening, cancelPackCompletion, cancelStackTransition, opening, packScreen, startPack, summaryScreen, wrapperHTML } from './pack';
+import { cancelAutoReveal, cancelOpening, cancelPackCompletion, cancelStackTransition, opening, packScreen, snapshotPackLayout, startPack, summaryScreen, wrapperHTML } from './pack';
 import { store } from './store';
 
 const homeTemplate = $('#main').innerHTML;
@@ -33,6 +33,7 @@ function packsScreen(): void {
 
 /** Render the screen for the current URL hash. An unfinished pack always takes over. */
 export function navigate(): void {
+  snapshotPackLayout();
   cancelPackCompletion();
   let view = location.hash.slice(1) || 'home';
   const pack = store.save.pack;
@@ -48,9 +49,10 @@ export function navigate(): void {
   cancelStackTransition();
   if (opening && view !== 'pack') cancelOpening();
 
-  const focused = view === 'pack' && !!pack;
+  const focused = (view === 'pack' || view === 'pack-summary') && !!pack;
   document.body.classList.toggle('pack-focus', focused);
-  $('.site-header').inert = focused;
+  document.body.classList.toggle('summary-view', focused && view === 'pack-summary');
+  $('.site-header').inert = focused && view === 'pack';
   $('footer').inert = focused;
 
   const active = view === 'collection' ? 'collection' : view === 'stories' || view.startsWith('story/') ? 'stories' : ['packs', 'pack', 'pack-summary'].includes(view) ? 'packs' : 'home';
