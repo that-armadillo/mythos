@@ -50,7 +50,8 @@ export function navigate(): void {
 
   const focused = (view === 'pack' || view === 'pack-summary') && !!pack;
   document.body.classList.toggle('pack-focus', focused);
-  $('.site-header').inert = focused;
+  document.body.classList.toggle('summary-view', focused && view === 'pack-summary');
+  $('.site-header').inert = focused && view === 'pack';
   $('footer').inert = focused;
 
   const active = view === 'collection' ? 'collection' : view === 'stories' || view.startsWith('story/') ? 'stories' : ['packs', 'pack', 'pack-summary'].includes(view) ? 'packs' : 'home';
