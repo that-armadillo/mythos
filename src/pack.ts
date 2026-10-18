@@ -1,4 +1,4 @@
-import { addCopy, getCard, makePack, nextTreatment, PACK_SIZE, packSetName } from './cards';
+import { addCopy, getCard, makePack, nextTreatment, PACK_SIZE, latestSetId, setName } from './cards';
 import { unlockedByPack } from './stories';
 import { cardHTML } from './card-view';
 import { $, $$, $maybe, progress, reducedMotion } from './dom';
@@ -25,8 +25,12 @@ let swipedUntil = 0;
 
 const busy = () => !!(opening || stackTransition || autoRevealing);
 
-export function wrapperHTML(): string {
-  return `<div class="pack-display" role="img" aria-label="Sealed ${packSetName()} booster pack"><div class="wrapper-face"><span class="wrapper-brand">MYTHOS</span><div class="seal">${seal.replace('0 0 100 105', '12 0 84 101')}</div><h2>AGE OF<br>OLYMPUS</h2><div class="pack-rule"></div><span class="wrapper-edition">VOL. I</span></div><span class="wrapper-notch" aria-hidden="true"></span></div>`;
+/** The set of the pack in progress, else the latest set. */
+const packSetId = () => (store.save.pack ? getCard(store.save.pack[0].id).setId : latestSetId);
+const packSetName = () => setName(packSetId());
+
+export function wrapperHTML(setId = packSetId()): string {
+  return `<div class="pack-display" role="img" aria-label="Sealed ${setName(setId)} booster pack"><div class="wrapper-face"><span class="wrapper-brand">MYTHOS</span><div class="seal">${seal.replace('0 0 100 105', '12 0 84 101')}</div><h2>AGE OF<br>OLYMPUS</h2><div class="pack-rule"></div><span class="wrapper-edition">VOL. I</span></div><span class="wrapper-notch" aria-hidden="true"></span></div>`;
 }
 
 // ---- Opening animation ----
@@ -108,7 +112,7 @@ function bindTear(): void {
 }
 
 /** Open a new pack, or resume the unfinished one. Resolves when the opening ends: after the user tears the pack open, or at once with `auto`. */
-export function startPack({ auto = false } = {}): Promise<void> {
+export function startPack({ auto = false, setId = latestSetId } = {}): Promise<void> {
   cancelPackCompletion();
   if (autoRevealing) return autoRevealing.done;
   if (opening) {
@@ -117,7 +121,7 @@ export function startPack({ auto = false } = {}): Promise<void> {
   }
   const isNew = !store.save.pack || store.save.pack.every((p) => p.result);
   if (isNew) {
-    store.save.pack = makePack();
+    store.save.pack = makePack(Math.random, setId);
     stackIndex = 0;
     persist();
     if (!reducedMotion()) {

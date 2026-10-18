@@ -11,7 +11,7 @@ type Filter = (typeof FILTERS)[number];
 
 let filter: Filter = 'All';
 let ownedOnly = false;
-let collectionSet = 'olympus';
+let collectionSet = sets[0].id;
 let pendingDetail: string | null = null;
 
 /** Go to the collection and open this card's detail. */

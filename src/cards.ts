@@ -5,7 +5,7 @@ import type { Card, CopyResult, PackSlot, Rarity, Save, Treatment, TreatmentName
 export const PACK_SIZE = 5;
 
 /** To add a set: import its card data and append one entry here. Card ids must be unique across sets. */
-const setDefs = [{ id: 'olympus', name: 'Age of Olympus', volume: 'I', backInk: '#cbbb90', data: olympus, packSize: PACK_SIZE, latest: true }];
+const setDefs = [{ id: 'olympus', name: 'Age of Olympus', volume: 'I', backInk: '#cbbb90', blurb: 'Gods, heroes and legends of ancient Greece.', data: olympus, latest: true }];
 
 export const cards: Card[] = setDefs.flatMap((set) => set.data.map((c, i) => ({ ...c, setId: set.id, number: i + 1 })));
 
@@ -17,8 +17,7 @@ export const setInfo = (setId: string) => sets.find((s) => s.id === setId)!;
 
 export const setName = (setId: string) => setInfo(setId).name;
 
-/** Packs still draw from every set; the pack screens are labelled with the latest one. */
-export const packSetName = () => setName(sets.find((s) => s.latest)!.id);
+export const latestSetId = sets.find((s) => s.latest)!.id;
 
 const byId = new Map(cards.map((c) => [c.id, c]));
 
@@ -55,20 +54,20 @@ export function copyResult(before: number, after: number): CopyResult {
   };
 }
 
-export function pullCard(random = Math.random): Card {
+export function pullCard(random = Math.random, setId = latestSetId): Card {
   let n = random() * 100;
   for (const [rarity, weight] of Object.entries(weights) as [Rarity, number][]) {
     n -= weight;
     if (n < 0) {
-      const pool = cards.filter((c) => c.rarity === rarity);
+      const pool = cards.filter((c) => c.setId === setId && c.rarity === rarity);
       return pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))];
     }
   }
-  return cards[0];
+  return cards.find((c) => c.setId === setId)!;
 }
 
-export function makePack(random = Math.random): PackSlot[] {
-  return Array.from({ length: PACK_SIZE }, () => ({ id: pullCard(random).id, result: null }));
+export function makePack(random = Math.random, setId = latestSetId): PackSlot[] {
+  return Array.from({ length: PACK_SIZE }, () => ({ id: pullCard(random, setId).id, result: null }));
 }
 
 export function addCopy(owned: Record<string, number>, id: string): { owned: Record<string, number>; result: CopyResult } {

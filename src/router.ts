@@ -1,4 +1,4 @@
-import { sets } from './cards';
+import { PACK_SIZE, sets } from './cards';
 import { collection } from './collection';
 import { $, $$, $maybe, progress } from './dom';
 import { storiesScreen, storyScreen } from './story-view';
@@ -18,12 +18,12 @@ function home(): void {
 
 function packsScreen(): void {
   const label = hasUnfinishedPack() ? 'Continue pack' : 'Open pack';
-  const panels = sets.map((set) => `<article class="set-panel"><div class="set-art">${wrapperHTML()}</div><div class="set-info">`
-    + `<span class="edition-label">${set.latest ? 'LATEST SET' : 'COLLECTION'}</span><h2>${set.name}</h2><p>Gods, heroes and legends of ancient Greece.</p>`
-    + `<div class="set-facts"><span>${set.cards} cards to discover</span><span>${set.packSize} cards per pack</span></div>`
+  const panels = sets.map((set) => `<article class="set-panel"><div class="set-art">${wrapperHTML(set.id)}</div><div class="set-info">`
+    + `<span class="edition-label">${set.latest ? 'LATEST SET' : 'COLLECTION'}</span><h2>${set.name}</h2><p>${set.blurb}</p>`
+    + `<div class="set-facts"><span>${set.cards} cards to discover</span><span>${PACK_SIZE} cards per pack</span></div>`
     + `<button class="primary set-open" data-set="${set.id}">${label}</button></div></article>`).join('');
   $('#main').innerHTML = `<section class="sets-screen"><div class="sets-heading"><span class="edition-label">MYTHOS</span><h1>Packs</h1><p class="intro">Choose a set to open.</p></div><div class="set-grid">${panels}</div></section>`;
-  $$('[data-set]').forEach((b) => (b.onclick = () => startPack()));
+  $$('[data-set]').forEach((b) => (b.onclick = () => startPack({ setId: b.dataset.set })));
   progress();
 }
 
