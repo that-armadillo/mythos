@@ -1,4 +1,4 @@
-import { addCopy, getCard, makePack, nextTreatment, PACK_SIZE, latestSetId, setName } from './cards';
+import { addCopy, getCard, makePack, nextTreatment, PACK_SIZE, latestSetId, setInfo, setName, splitName } from './cards';
 import { unlockedByPack } from './stories';
 import { cardHTML } from './card-view';
 import { $, $$, $maybe, progress, reducedMotion } from './dom';
@@ -33,7 +33,7 @@ const packSetId = () => (store.save.pack ? getCard(store.save.pack[0].id).setId 
 const packSetName = () => setName(packSetId());
 
 export function wrapperHTML(setId = packSetId()): string {
-  return `<div class="pack-display" role="img" aria-label="Sealed ${setName(setId)} booster pack"><div class="wrapper-face"><span class="wrapper-brand">MYTHOS</span><div class="seal">${seal.replace('0 0 100 105', '12 0 84 101')}</div><h2>AGE OF<br>OLYMPUS</h2><div class="pack-rule"></div><span class="wrapper-edition">VOL. I</span></div><span class="wrapper-notch" aria-hidden="true"></span></div>`;
+  return `<div class="pack-display" role="img" aria-label="Sealed ${setName(setId)} booster pack"><div class="wrapper-face"><span class="wrapper-brand">MYTHOS</span><div class="seal">${seal.replace('0 0 100 105', '12 0 84 101')}</div><h2>${splitName(setInfo(setId).name).join('<br>').toUpperCase()}</h2><div class="pack-rule"></div><span class="wrapper-edition">VOL. ${setInfo(setId).volume}</span></div><span class="wrapper-notch" aria-hidden="true"></span></div>`;
 }
 
 // ---- Opening animation ----

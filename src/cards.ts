@@ -17,6 +17,12 @@ export const setInfo = (setId: string) => sets.find((s) => s.id === setId)!;
 
 export const setName = (setId: string) => setInfo(setId).name;
 
+/** Splits a set name before its last word, for two-line titles: "Age of" / "Olympus". */
+export const splitName = (name: string): [string, string] => {
+  const i = name.lastIndexOf(' ');
+  return [name.slice(0, i + 1).trim(), name.slice(i + 1)];
+};
+
 export const latestSetId = sets.find((s) => s.latest)!.id;
 
 const byId = new Map(cards.map((c) => [c.id, c]));

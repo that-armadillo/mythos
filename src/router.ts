@@ -1,4 +1,4 @@
-import { latestSetId, PACK_SIZE, sets } from './cards';
+import { latestSetId, PACK_SIZE, setInfo, sets, splitName } from './cards';
 import { collection } from './collection';
 import { $, $$, $maybe, progress } from './dom';
 import { storiesScreen, storyScreen } from './story-view';
@@ -7,8 +7,14 @@ import { store } from './store';
 
 const homeTemplate = $('#main').innerHTML;
 
+const latest = setInfo(latestSetId);
+$('footer span').innerHTML = `${latest.name.toUpperCase()} <i>·</i> ${latest.cards} CARDS`;
+
 function home(): void {
   $('#main').innerHTML = homeTemplate;
+  $('.home .edition-label span').textContent = `VOL. ${latest.volume}`;
+  const [head, last] = splitName(latest.name);
+  $('.home h1').innerHTML = `${head} <em>${last}</em>`;
   $('#home-pack-display').innerHTML = wrapperHTML(latestSetId);
   const open = $('#open-pack');
   open.onclick = () => startPack();
