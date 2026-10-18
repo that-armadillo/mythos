@@ -3,7 +3,7 @@ import { collection } from './collection';
 import { $, $$, $maybe, progress } from './dom';
 import { storiesScreen, storyScreen } from './story-view';
 import { cancelAutoReveal, cancelOpening, cancelPackCompletion, cancelStackTransition, opening, packScreen, startPack, summaryScreen, wrapperHTML } from './pack';
-import { hasUnfinishedPack, store } from './store';
+import { store } from './store';
 
 const homeTemplate = $('#main').innerHTML;
 
@@ -11,17 +11,15 @@ function home(): void {
   $('#main').innerHTML = homeTemplate;
   $('#home-pack-display').innerHTML = wrapperHTML(latestSetId);
   const open = $('#open-pack');
-  open.textContent = hasUnfinishedPack() ? 'Continue pack' : 'Open pack';
   open.onclick = () => startPack();
   progress();
 }
 
 function packsScreen(): void {
-  const label = hasUnfinishedPack() ? 'Continue pack' : 'Open pack';
   const panels = sets.map((set) => `<article class="set-panel"><div class="set-art">${wrapperHTML(set.id)}</div><div class="set-info">`
     + `<span class="edition-label">${set.latest ? 'LATEST SET' : 'COLLECTION'}</span><h2>${set.name}</h2><p>${set.blurb}</p>`
     + `<div class="set-facts"><span>${set.cards} cards to discover</span><span>${PACK_SIZE} cards per pack</span></div>`
-    + `<button class="primary set-open" data-set="${set.id}">${label}</button></div></article>`).join('');
+    + `<button class="primary set-open" data-set="${set.id}">Open pack</button></div></article>`).join('');
   $('#main').innerHTML = `<section class="sets-screen"><div class="sets-heading"><span class="edition-label">MYTHOS</span><h1>Packs</h1><p class="intro">Choose a set to open.</p></div><div class="set-grid">${panels}</div></section>`;
   $$('[data-set]').forEach((b) => (b.onclick = () => startPack({ setId: b.dataset.set })));
   progress();

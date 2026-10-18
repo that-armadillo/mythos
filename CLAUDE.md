@@ -19,6 +19,11 @@ Copy the shape of `src/data/stories/theseus.ts` and add it to `stories`. `src/st
 - every ending is reachable with the core cards plus its `needs`; the story can be finished with core only; all scenes are reachable with every card
 - Core = 3 cards to unlock. Mix rarities so some stories unlock early. Put real sources in `lore`, and say when a scene is the game's own invention.
 
+## Adding a set
+1. New `src/data/<set>.ts` with the cards (order = collector number, ids unique across sets).
+2. Append an entry to `setDefs` in `src/cards.ts`: `id`, `name`, `volume`, `backInk`, `blurb`, `data`; move `latest: true` to the newest set.
+3. Optional: CSS under `.set-<id>` for a different card back. Stories and odds stay global.
+
 ## Rules
 - Rarity tiers: each tier smaller than the one below (Legendary 3, Epic 5, Rare 8, Uncommon 8, Common 12). Odds Common 42 / Uncommon 30 / Rare 17 / Epic 8 / Legendary 3. Lore and rarity calls are the user's, so ask before changing them.
 - Pity system is deferred until the base odds feel right.
