@@ -238,8 +238,8 @@ footer{margin-top:20px}
 .pull-badges{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}
 .pull-badges>span{font-size:11px;letter-spacing:1.1px;line-height:1.4}
 .pull-badges .new-label{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 11px;border:1px solid #bfd9bc;border-radius:4px;background:#c2dbbb;color:#17261d;font-size:12px;font-weight:700;letter-spacing:.8px;box-shadow:0 3px 14px #bdd7b51a}
-.pull-badges .legendary-label{color:#f4d68f;font-weight:600;letter-spacing:1.8px}
-.legendary-label>span{font-size:16px;vertical-align:middle;margin-right:3px}
+.pull-badges .rarity-tag{color:#f4d68f;font-weight:600;letter-spacing:1.8px}
+.rarity-tag>span{font-size:16px;vertical-align:middle;margin-right:3px}
 .fresh .new-label{animation:discovery-arrive 1050ms cubic-bezier(.2,.75,.25,1) 180ms both}
 .fresh.legendary-pull .card{animation:reveal 700ms cubic-bezier(.2,.7,.2,1),legendary-bloom 2200ms ease-out}
 .fresh.legendary-pull .card-display:after{content:'';position:absolute;inset:0;border-radius:11px;pointer-events:none;background:linear-gradient(115deg,transparent 20%,#ffe8a029 42%,#fff4d25c 49%,#ffe8a029 56%,transparent 75%);background-size:300% 100%;animation:legendary-shine 1700ms ease-out 200ms both}
@@ -249,7 +249,7 @@ footer{margin-top:20px}
 @keyframes legendary-bloom{0%{box-shadow:0 12px 25px #0006}25%{box-shadow:0 0 36px #efc96b70,0 0 0 1px #ffe5a0}70%{box-shadow:0 0 22px #efc96b30}100%{box-shadow:0 12px 25px #0006}}
 @keyframes legendary-shine{0%{opacity:0;background-position:100% 0}20%{opacity:1}80%{opacity:1}100%{opacity:0;background-position:0% 0}}
 @keyframes discovery-arrive{0%{opacity:0;transform:translateY(9px) scale(.88)}35%{opacity:1;transform:translateY(-4px) scale(1.08);box-shadow:0 0 24px #c2dbbb55}65%{transform:translateY(2px) scale(.98)}100%{opacity:1;transform:none;box-shadow:0 3px 14px #bdd7b51a}}
-@media(max-width:500px){.pull-badges .new-label{font-size:10px;letter-spacing:.4px;padding:8px}.pull-badges .legendary-label{font-size:10px;letter-spacing:1px}.pull-info p{font-size:11px}#toast{width:max-content;max-width:calc(100vw - 32px);padding:12px 16px;text-align:center}}
+@media(max-width:500px){.pull-badges .new-label{font-size:10px;letter-spacing:.4px;padding:8px}.pull-badges .rarity-tag{font-size:10px;letter-spacing:1px}.pull-info p{font-size:11px}#toast{width:max-content;max-width:calc(100vw - 32px);padding:12px 16px;text-align:center}}
 @media(prefers-reduced-motion:reduce){.legendary-sparkles,.fresh.legendary-pull .card-display:after{display:none}.fresh .new-label{opacity:1;transform:none}}
 
 /* Temporary text branding while the Mythos emblem is redesigned. */
@@ -295,7 +295,7 @@ footer{margin-top:20px}
   .card-stack .pull-badges{min-height:44px;gap:5px}
   .card-stack .pull-info p{font-size:11px;line-height:1.4;margin-top:4px}
   .card-stack .pull-badges .new-label{font-size:11px;padding:6px 10px}
-  .card-stack .pull-badges .legendary-label{font-size:10px}
+  .card-stack .pull-badges .rarity-tag{font-size:10px}
   .card-stack .reveal-prompt{font-size:11px}
   .stack-controls{max-width:360px;margin:7px auto 0}
   .stack-position{font-size:10px;letter-spacing:1.6px;color:var(--muted);margin-bottom:7px}
@@ -339,7 +339,7 @@ footer{margin-top:20px}
   .summary-cards .pull-badges{min-height:46px;gap:3px}
   .summary-cards .pull-badges>span{font-size:8px;letter-spacing:.2px;line-height:1.4}
   .summary-cards .pull-badges .new-label{font-size:7px;letter-spacing:.1px;gap:3px;padding:5px 4px}
-  .summary-cards .legendary-label>span{font-size:11px;margin-right:1px}
+  .summary-cards .rarity-tag>span{font-size:11px;margin-right:1px}
   .summary-cards .pull-info p{display:none}
 }
 @media(max-width:350px){
@@ -466,7 +466,7 @@ footer{margin-top:20px}
   .stack-controls .pull-badges{min-height:44px;gap:5px}
   .stack-controls .pull-info p{font-size:11px;line-height:1.4;margin-top:4px}
   .stack-controls .pull-badges .new-label{font-size:11px;padding:6px 10px}
-  .stack-controls .pull-badges .legendary-label{font-size:10px}
+  .stack-controls .pull-badges .rarity-tag{font-size:10px}
   .stack-controls .reveal-prompt{font-size:11px}
   .is-opening .stack-feedback{visibility:hidden}
 }
@@ -483,7 +483,7 @@ footer{margin-top:20px}
   .stack-controls .pull-badges{gap:12px;min-height:50px}
   .stack-controls .pull-badges>span{font-size:12px;line-height:1.5}
   .stack-controls .pull-badges .new-label{font-size:12px;padding:8px 12px}
-  .stack-controls .pull-badges .legendary-label{font-size:12px}
+  .stack-controls .pull-badges .rarity-tag{font-size:12px}
   .stack-controls .pull-info p{margin-top:12px;font-size:12px;line-height:1.6}
   .stack-controls .reveal-prompt{font-size:13px}
   .stack-position{margin-bottom:18px;font-size:11px}
@@ -638,3 +638,8 @@ footer{margin-top:20px}
 .pack-cards .pull-badges{min-height:52px}
 .pack-screen .pack-actions{min-height:50px}
 }
+.pull-badges .rarity-tag{color:var(--tag)}
+.rarity-tag-common{--tag:#b1b7b1}.rarity-tag-uncommon{--tag:#dfd9c9}.rarity-tag-rare{--tag:#a7d2f4}.rarity-tag-epic{--tag:#d5b0f2}.rarity-tag-legendary{--tag:#f4d68f}
+.badge-slot{display:grid;place-items:center}
+.badge-slot>*{grid-area:1/1}
+.badge-slot>.new-label[aria-hidden]{visibility:hidden}

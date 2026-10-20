@@ -1,6 +1,6 @@
 import { addCopy, getCard, makePack, nextTreatment, PACK_SIZE, latestSetId, setInfo, setName, splitName } from './cards';
 import { unlockedByPack } from './stories';
-import { cardHTML } from './card-view';
+import { cardHTML, rarityMarks } from './card-view';
 import { $, $$, $maybe, progress, reducedMotion } from './dom';
 import { navigate } from './router';
 import { hasUnfinishedPack, persist, store } from './store';
@@ -460,13 +460,14 @@ function pullInfoHTML(p: PackSlot): string {
   const r = p.result;
   if (!r) return '';
   const next = nextTreatment(r.after);
-  const legendary = getCard(p.id).rarity === 'Legendary';
+  const rarity = getCard(p.id).rarity;
+  const tag = `<span class="rarity-tag rarity-tag-${rarity.toLowerCase()}"><span aria-hidden="true">${rarityMarks[rarity]}</span> ${rarity.toUpperCase()}</span>`;
   const badge = r.treatmentUnlocked
     ? `<span class="treatment-unlocked">✦ ${r.treatmentUnlocked.toUpperCase()} TREATMENT UNLOCKED</span>`
     : r.isNew
       ? '<span class="new-label"><span aria-hidden="true">✦</span> NEW DISCOVERY</span>'
       : `<span class="duplicate-label">+1 COPY · ${r.after} OWNED</span>`;
-  return `<div class="pull-info"><div class="pull-badges">${legendary ? '<span class="legendary-label"><span aria-hidden="true">✶</span> LEGENDARY</span>' : ''}${badge}</div>`
+  return `<div class="pull-info"><div class="pull-badges">${tag}<span class="badge-slot">${badge}<span class="new-label" aria-hidden="true">✦ NEW DISCOVERY</span></span></div>`
     + `<p>${next ? `${r.after} / ${next.copies} copies toward ${next.name}` : 'Divine treatment · Highest treatment'}</p></div>`;
 }
 
