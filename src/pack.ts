@@ -480,7 +480,7 @@ function packItem(p: PackSlot, i: number, fresh = false, stack = false): string 
       + visual
       + (fresh ? `<div class="reveal-back" aria-hidden="true">${cardHTML(c, 0, { back: true })}</div>` : '')
       + (fresh && legendary ? sparkleHTML() : '')
-      + (r?.isNew ? '<span class="new-above"><span aria-hidden="true">✦</span> NEW DISCOVERY</span>' : '')
+      + (r?.isNew ? '<span class="new-above"><span aria-hidden="true">✦</span> NEW</span>' : '')
       + `</${tag}>`
     : `<button class="card-button" ${opening ? 'disabled' : ''} data-mystery="${c.rarity.toLowerCase()}" data-reveal="${i}" aria-label="Reveal card ${i + 1}">${visual}</button>`;
   const info = stack ? '' : pullInfoHTML(p) || '<div class="pull-info"></div>';
