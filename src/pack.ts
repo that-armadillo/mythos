@@ -464,10 +464,8 @@ function pullInfoHTML(p: PackSlot): string {
   const tag = `<span class="rarity-tag rarity-tag-${rarity.toLowerCase()}"><span aria-hidden="true">${rarityMarks[rarity]}</span> ${rarity.toUpperCase()}</span>`;
   const badge = r.treatmentUnlocked
     ? `<span class="treatment-unlocked">✦ ${r.treatmentUnlocked.toUpperCase()} TREATMENT UNLOCKED</span>`
-    : r.isNew
-      ? '<span class="new-label"><span aria-hidden="true">✦</span> NEW DISCOVERY</span>'
-      : `<span class="duplicate-label">+1 COPY · ${r.after} OWNED</span>`;
-  return `<div class="pull-info"><div class="pull-badges">${tag}<span class="badge-slot">${badge}<span class="new-label" aria-hidden="true">✦ NEW DISCOVERY</span></span></div>`
+    : `<span class="duplicate-label">+1 COPY · ${r.after} OWNED</span>`;
+  return `<div class="pull-info"><div class="pull-badges">${tag}${badge}</div>`
     + `<p>${next ? `${r.after} / ${next.copies} copies toward ${next.name}` : 'Divine treatment · Highest treatment'}</p></div>`;
 }
 
@@ -482,6 +480,7 @@ function packItem(p: PackSlot, i: number, fresh = false, stack = false): string 
       + visual
       + (fresh ? `<div class="reveal-back" aria-hidden="true">${cardHTML(c, 0, { back: true })}</div>` : '')
       + (fresh && legendary ? sparkleHTML() : '')
+      + (r?.isNew ? '<span class="new-above"><span aria-hidden="true">✦</span> NEW DISCOVERY</span>' : '')
       + `</${tag}>`
     : `<button class="card-button" ${opening ? 'disabled' : ''} data-mystery="${c.rarity.toLowerCase()}" data-reveal="${i}" aria-label="Reveal card ${i + 1}">${visual}</button>`;
   const info = stack ? '' : pullInfoHTML(p) || '<div class="pull-info"></div>';
