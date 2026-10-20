@@ -2,7 +2,7 @@ import { setInfo, setSize, treatment } from './cards';
 import { cardSymbol } from './symbols';
 import type { Card, Rarity } from './types';
 
-export const rarityMarks: Record<Rarity, string> = { Common: '◇', Uncommon: '◈', Rare: '✦', Epic: '✦ ✦', Legendary: '✶' };
+const rarityMarks: Record<Rarity, string> = { Common: '◇', Uncommon: '◈', Rare: '✦', Epic: '✦ ✦', Legendary: '✶' };
 
 const cornerMark = (side: 'left' | 'right') =>
   `<svg class="corner-mark corner-${side}" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m8 2 6 6-6 6-6-6z" stroke="currentColor" stroke-width="1.3"/></svg>`;
