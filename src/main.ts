@@ -5,14 +5,41 @@ import { closeDialogsOnBackdrop, showDialog } from './dialogs';
 import { $, toast } from './dom';
 import { autoRevealing, cancelPackActivity, compactPack, opening, packScreen } from './pack';
 import { navigate } from './router';
-import { persist, showSaveWarning, STORAGE_KEY, store } from './store';
+import { exportSave, parseImport, persist, showSaveWarning, STORAGE_KEY, store } from './store';
 
 const packFocused = () => document.body.classList.contains('pack-focus');
 
 function openSettings(): void {
   if (packFocused()) return;
   const el = $<HTMLDialogElement>('#settings-dialog');
-  showDialog(el, `<h2>Collection settings</h2><p>Your progress is saved in this browser on this device.</p><div class="reset-section"><h3>Reset collection</h3><p>Remove all cards, copies and treatments to start again.</p><button class="danger" id="begin-reset">Reset progress</button></div>`);
+  showDialog(el, `<h2>Collection settings</h2><p>Your progress is saved in this browser on this device.</p><div class="backup-section"><h3>Back up</h3><p>Download your collection as a file, or restore one. Restoring replaces what you have now.</p><div class="dialog-actions"><button class="secondary" id="export-save">Export save</button><button class="secondary" id="import-save">Import save</button></div><input type="file" id="import-file" accept="application/json,.json" hidden></div><div class="reset-section"><h3>Reset collection</h3><p>Remove all cards, copies and treatments to start again.</p><button class="danger" id="begin-reset">Reset progress</button></div>`);
+  $('#export-save').onclick = () => {
+    const url = URL.createObjectURL(new Blob([exportSave(store.save)], { type: 'application/json' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: `mythos-save-${new Date().toISOString().slice(0, 10)}.json` });
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+  const fileInput = $<HTMLInputElement>('#import-file');
+  $('#import-save').onclick = () => fileInput.click();
+  fileInput.onchange = async () => {
+    const file = fileInput.files?.[0];
+    fileInput.value = '';
+    if (!file) return;
+    const imported = parseImport(await file.text());
+    if (!imported) return toast('That file is not a Mythos save.');
+    const n = Object.keys(imported.owned).length;
+    el.querySelector('.backup-section')!.innerHTML = `<h3>Replace your collection?</h3><p>This file has ${n} different card${n === 1 ? '' : 's'}. Your current collection will be overwritten.</p><div class="dialog-actions"><button class="secondary" id="cancel-import">Keep current</button><button class="danger" id="confirm-import">Import</button></div>`;
+    $('#cancel-import').onclick = () => el.close();
+    $('#confirm-import').onclick = () => {
+      store.save = imported;
+      persist();
+      el.close();
+      resetCollectionView();
+      location.hash = 'home';
+      navigate();
+      toast('Save imported.');
+    };
+  };
   $('#begin-reset').onclick = () => {
     el.querySelector('.reset-section')!.innerHTML = '<h3>Reset your collection?</h3><p>This will permanently remove your local collection and unfinished pack.</p><div class="dialog-actions"><button class="secondary" id="cancel-reset">Keep collection</button><button class="danger" id="confirm-reset">Reset everything</button></div>';
     $('#cancel-reset').onclick = () => el.close();
