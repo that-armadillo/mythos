@@ -38,6 +38,25 @@ describe('pull odds', () => {
     expect(pullCard(sequence(0.9999999, 0.9999999))).toBeDefined();
   });
 
+  it('picks the card within the rarity pool from the second roll', () => {
+    for (const rarity of Object.keys(weights) as Rarity[]) {
+      const pool = cards.filter((c) => c.rarity === rarity);
+      const roll = { Common: 0, Uncommon: 0.42, Rare: 0.72, Epic: 0.89, Legendary: 0.97 }[rarity];
+      expect(pullCard(sequence(roll, 0)).id).toBe(pool[0].id);
+      expect(pullCard(sequence(roll, 0.9999999)).id).toBe(pool[pool.length - 1].id);
+    }
+  });
+
+  it('is reproducible: the same rolls make the same pack', () => {
+    const rolls = [0.1, 0.5, 0.8, 0.2, 0.95, 0.3, 0.6, 0.99, 0.01, 0.7];
+    expect(makePack(sequence(...rolls))).toEqual(makePack(sequence(...rolls)));
+  });
+
+  it('draws only from the requested set', () => {
+    const setId = sets[0].id;
+    for (const slot of makePack(Math.random, setId)) expect(cards.find((c) => c.id === slot.id)?.setId).toBe(setId);
+  });
+
   it('makes packs of PACK_SIZE unrevealed cards', () => {
     const pack = makePack();
     expect(pack).toHaveLength(PACK_SIZE);
@@ -62,6 +81,17 @@ describe('treatments', () => {
     expect(copyResult(0, 1)).toEqual({ before: 0, after: 1, isNew: true, treatmentUnlocked: null });
     expect(copyResult(14, 15).treatmentUnlocked).toBe('Adorned');
     expect(copyResult(15, 16).treatmentUnlocked).toBeNull();
+    expect(copyResult(29, 30).treatmentUnlocked).toBe('Gilded');
+    expect(copyResult(49, 50).treatmentUnlocked).toBe('Divine');
+    expect(copyResult(1, 2).isNew).toBe(false);
+  });
+
+  it('unlocks the treatment at exactly the copy that reaches the threshold via addCopy', () => {
+    let owned: Record<string, number> = { [cards[0].id]: 14 };
+    const r = addCopy(owned, cards[0].id);
+    expect(r.result.treatmentUnlocked).toBe('Adorned');
+    owned = r.owned;
+    expect(addCopy(owned, cards[0].id).result.treatmentUnlocked).toBeNull();
   });
 });
 
