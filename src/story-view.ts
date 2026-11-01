@@ -3,6 +3,7 @@ import { cardHTML } from './card-view';
 import { showCardInCollection } from './collection';
 import { $, $$, progress } from './dom';
 import { choiceAvailable, emptyProgress, getScene, getStory, isUnlocked, stories } from './stories';
+import { collectMilestones } from './rewards';
 import { persist, store } from './store';
 import { cardSymbol } from './symbols';
 import type { Story, StoryProgress } from './types';
@@ -126,6 +127,8 @@ export function storyScreen(id: string): boolean {
       if (!p.endings.includes(next.ending)) p.endings.push(next.ending);
     }
     persist();
+    collectMilestones();
+    progress();
     storyScreen(id);
     window.scrollTo(0, 0);
   }));

@@ -1,0 +1,75 @@
+import { PACK_SIZE, sets } from './cards';
+import { $, $$, $maybe, progress } from './dom';
+import { activeSpecial, CURRENCY, formatWait, FREE_PACK_HOURS, freePackReadyAt, nextSpecialAt, premiumPack, standardPack, type PackDef } from './economy';
+import { startPack, wrapperHTML } from './pack';
+import { store } from './store';
+
+const esc = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+let tick: ReturnType<typeof setInterval> | undefined;
+
+function priceButton(def: PackDef, label: string, extra = ''): string {
+  const short = def.price > store.save.wallet;
+  return `<button class="${extra || 'primary'} buy${short ? ' short' : ''}" data-pack="${def.id}" data-set="${def.setId}" aria-label="${esc(label)}, ${def.price} ${CURRENCY}${short ? `, you need ${def.price - store.save.wallet} more` : ''}">${esc(label)}<span class="price">${def.price}</span></button>`;
+}
+
+function freeOfferHTML(now: number): string {
+  const readyAt = freePackReadyAt(store.save);
+  const ready = now >= readyAt;
+  return `<article class="offer free-offer"><span class="edition-label">FREE PACK</span><h2>A gift every ${FREE_PACK_HOURS} hours</h2>`
+    + `<p>One standard pack, on the house.</p>`
+    + (ready
+      ? `<button class="primary" id="take-free">Open free pack</button>`
+      : `<p class="offer-wait">Ready in <strong data-until="${readyAt}">${formatWait(readyAt - now)}</strong></p>`)
+    + `</article>`;
+}
+
+function specialOfferHTML(now: number): string {
+  const offer = activeSpecial(now);
+  if (!offer) {
+    const at = nextSpecialAt(now);
+    return `<article class="offer special-offer idle"><span class="edition-label">LIMITED PACK</span><h2>No special pack right now</h2><p>A themed pack returns in <strong data-until="${at}">${formatWait(at - now)}</strong>. Each one comes around again.</p></article>`;
+  }
+  return `<article class="offer special-offer"><span class="edition-label">LIMITED PACK · ENDS IN <strong data-until="${offer.endsAt}">${formatWait(offer.endsAt - now)}</strong></span>`
+    + `<h2>${esc(offer.def.name)}</h2><p>${esc(offer.def.blurb)}</p>${priceButton(offer.def, 'Buy pack')}</article>`;
+}
+
+/** Order a pack: look up the definition from the button's data. */
+function defFor(id: string, setId: string): PackDef | undefined {
+  if (id === 'standard') return standardPack(setId);
+  if (id === 'premium') return premiumPack(setId);
+  const special = activeSpecial();
+  return special?.def.id === id ? special.def : undefined;
+}
+
+export function packsScreen(): void {
+  const now = Date.now();
+  const panels = sets.map((set) => `<article class="set-panel"><div class="set-art">${wrapperHTML(set.id)}</div><div class="set-info">`
+    + `<span class="edition-label">${set.latest ? 'LATEST SET' : 'COLLECTION'}</span><h2>${set.name}</h2><p>${set.blurb}</p>`
+    + `<div class="set-facts"><span>${set.cards} cards to discover</span><span>${PACK_SIZE} cards per pack</span><span>Premium guarantees an Epic or better</span></div>`
+    + `<div class="buy-row">${priceButton(standardPack(set.id), 'Standard pack')}${priceButton(premiumPack(set.id), 'Premium pack', 'secondary')}</div></div></article>`).join('');
+  $('#main').innerHTML = `<section class="sets-screen shop"><div class="sets-heading"><span class="edition-label">MYTHOS</span><h1>Packs</h1>`
+    + `<p class="intro">You have <strong class="wallet-inline">${store.save.wallet} ${CURRENCY}</strong>. Duplicates and milestones earn more.</p></div>`
+    + `<div class="offer-row">${freeOfferHTML(now)}${specialOfferHTML(now)}</div><div class="set-grid">${panels}</div></section>`;
+  $maybe('#take-free')?.addEventListener('click', () => startPack({ free: true }));
+  $$('.buy').forEach((b) => (b.onclick = () => {
+    const def = defFor(b.dataset.pack!, b.dataset.set!);
+    if (def) void startPack({ def, setId: def.setId });
+    else packsScreen();
+  }));
+  progress();
+
+  clearInterval(tick);
+  tick = setInterval(() => {
+    const timers = $$('[data-until]');
+    if (location.hash !== '#packs' || !timers.length) return clearInterval(tick);
+    const t = Date.now();
+    let expired = false;
+    timers.forEach((el) => {
+      const left = Number(el.dataset.until) - t;
+      if (left <= 0) expired = true;
+      else el.textContent = formatWait(left);
+    });
+    if (expired) packsScreen();
+  }, 15_000);
+}
