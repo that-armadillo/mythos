@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addCopy, cards, cleanSave, copyResult, makePack, nextTreatment, PACK_SIZE, pullCard, sets, treatment, weights } from './cards';
+import { addCopy, cards, cleanSave, copyResult, makePack, nextTreatment, PACK_SIZE, pullCard, sets, STARTING_WALLET, treatment, weights } from './cards';
 import { cardSymbol } from './symbols';
 import type { Rarity } from './types';
 
@@ -111,9 +111,9 @@ describe('addCopy', () => {
 });
 
 describe('cleanSave', () => {
-  it('returns an empty version 2 save for missing or junk data', () => {
+  it('returns an empty version 3 save for missing or junk data', () => {
     for (const raw of [null, undefined, 42, 'x', [], { owned: 'nope' }]) {
-      expect(cleanSave(raw)).toEqual({ version: 2, owned: {}, pack: null, stories: {} });
+      expect(cleanSave(raw)).toEqual({ version: 3, owned: {}, pack: null, stories: {}, wallet: STARTING_WALLET, claims: {}, lastFree: 0 });
     }
   });
 

@@ -3,6 +3,8 @@ import { cleanStories } from './stories';
 import type { Card, CopyResult, PackSlot, Rarity, Save, Treatment, TreatmentName } from './types';
 
 export const PACK_SIZE = 5;
+/** Drachmae a new or reset save starts with. */
+export const STARTING_WALLET = 300;
 
 /** To add a set: import its card data and append one entry here. Card ids must be unique across sets. */
 const setDefs = [{ id: 'olympus', name: 'Age of Olympus', volume: 'I', backInk: '#cbbb90', blurb: 'Gods, heroes and legends of ancient Greece.', data: olympus, latest: true }];
@@ -60,20 +62,45 @@ export function copyResult(before: number, after: number): CopyResult {
   };
 }
 
-export function pullCard(random = Math.random, setId = latestSetId): Card {
-  let n = random() * 100;
-  for (const [rarity, weight] of Object.entries(weights) as [Rarity, number][]) {
-    n -= weight;
-    if (n < 0) {
-      const pool = cards.filter((c) => c.setId === setId && c.rarity === rarity);
-      return pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))];
-    }
-  }
-  return cards.find((c) => c.setId === setId)!;
+export interface PullOptions {
+  /** Only draw cards that pass this filter. */
+  accepts?: (card: Card) => boolean;
+  /** Only draw cards of at least this rarity (ignored if the pool has none). */
+  atLeast?: Rarity;
 }
 
-export function makePack(random = Math.random, setId = latestSetId): PackSlot[] {
-  return Array.from({ length: PACK_SIZE }, () => ({ id: pullCard(random, setId).id, result: null }));
+const rarityOrder = Object.keys(weights) as Rarity[];
+
+/** Draw one card. Rarities the pool lacks are skipped and the remaining odds scale up to fill 100%. */
+export function pullCard(random = Math.random, setId = latestSetId, { accepts, atLeast }: PullOptions = {}): Card {
+  const inSet = cards.filter((c) => c.setId === setId && (!accepts || accepts(c)));
+  const floor = atLeast ? rarityOrder.indexOf(atLeast) : 0;
+  let pool = inSet.filter((c) => rarityOrder.indexOf(c.rarity) >= floor);
+  if (!pool.length) pool = inSet;
+  if (!pool.length) return cards.find((c) => c.setId === setId)!;
+  const rarities = rarityOrder.filter((r) => pool.some((c) => c.rarity === r));
+  let n = random() * rarities.reduce((sum, r) => sum + weights[r], 0);
+  for (const rarity of rarities) {
+    n -= weights[rarity];
+    if (n < 0) return pickFrom(pool.filter((c) => c.rarity === rarity), random);
+  }
+  return pickFrom(pool.filter((c) => c.rarity === rarities[rarities.length - 1]), random);
+}
+
+const pickFrom = (pool: Card[], random: () => number) => pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))];
+
+export interface PackOptions extends PullOptions {
+  /** One random slot is drawn at least this rarity. */
+  guarantee?: Rarity;
+}
+
+export function makePack(random = Math.random, setId = latestSetId, { guarantee, ...pull }: PackOptions = {}): PackSlot[] {
+  const slots = Array.from({ length: PACK_SIZE }, () => ({ id: pullCard(random, setId, pull).id, result: null }));
+  if (guarantee) {
+    const at = Math.min(PACK_SIZE - 1, Math.floor(random() * PACK_SIZE));
+    if (rarityOrder.indexOf(getCard(slots[at].id).rarity) < rarityOrder.indexOf(guarantee)) slots[at] = { id: pullCard(random, setId, { ...pull, atLeast: guarantee }).id, result: null };
+  }
+  return slots;
 }
 
 export function addCopy(owned: Record<string, number>, id: string): { owned: Record<string, number>; result: CopyResult } {
@@ -84,9 +111,9 @@ export function addCopy(owned: Record<string, number>, id: string): { owned: Rec
   return { owned: { ...owned, [id]: after }, result: copyResult(before, after) };
 }
 
-/** Validates untrusted saved data (localStorage) and migrates version 1 saves. */
+/** Validates untrusted saved data (localStorage) and migrates older saves. */
 export function cleanSave(raw: unknown): Save {
-  const data = (raw ?? {}) as { owned?: Record<string, unknown>; pack?: unknown; stories?: unknown };
+  const data = (raw ?? {}) as { owned?: Record<string, unknown>; pack?: unknown; stories?: unknown; wallet?: unknown; claims?: unknown; lastFree?: unknown };
   const owned: Record<string, number> = {};
   for (const c of cards) {
     const n = data.owned?.[c.id];
@@ -103,5 +130,10 @@ export function cleanSave(raw: unknown): Save {
       };
     });
   }
-  return { version: 2, owned, pack, stories: cleanStories(data.stories) };
+  const count = (v: unknown) => (typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 ? v : null);
+  const claims: Record<string, true> = {};
+  if (data.claims && typeof data.claims === 'object') {
+    for (const [id, v] of Object.entries(data.claims).slice(0, 200)) if (v === true && id.length <= 80) claims[id] = true;
+  }
+  return { version: 3, owned, pack, stories: cleanStories(data.stories), wallet: count(data.wallet) ?? STARTING_WALLET, claims, lastFree: count(data.lastFree) ?? 0 };
 }

@@ -42,10 +42,10 @@ const tools: AgentTool[] = [
   },
   {
     name: 'start_pack_opening',
-    description: 'Open or resume a five-card pack. Cards stay face down until revealed.',
+    description: 'Open or resume a five-card pack. Uses the free pack when it is ready, else buys a standard pack. Cards stay face down until revealed.',
     execute: async () => {
       await startPack({ auto: true });
-      if (!store.save.pack) throw new Error('The pack was cancelled.');
+      if (!store.save.pack) throw new Error('No pack was opened: the free pack is not ready and the wallet is too low for a standard pack.');
       return { cards: PACK_SIZE, revealed: store.save.pack.filter((p) => p.result).length };
     },
   },

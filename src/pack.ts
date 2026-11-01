@@ -1,7 +1,9 @@
-import { addCopy, getCard, makePack, nextTreatment, PACK_SIZE, latestSetId, setInfo, setName, splitName } from './cards';
+import { addCopy, getCard, nextTreatment, PACK_SIZE, latestSetId, setInfo, setName, splitName } from './cards';
 import { unlockedByPack } from './stories';
 import { cardHTML } from './card-view';
-import { $, $$, $maybe, progress, reducedMotion } from './dom';
+import { $, $$, $maybe, progress, reducedMotion, toast } from './dom';
+import { CURRENCY, DUPLICATE_VALUE, drawPack, freePackReady, pay, payDuplicate, standardPack, type PackDef } from './economy';
+import { collectMilestones } from './rewards';
 import { navigate } from './router';
 import { hasUnfinishedPack, persist, store } from './store';
 import { seal } from './symbols';
@@ -115,7 +117,7 @@ function bindTear(): void {
 }
 
 /** Open a new pack, or resume the unfinished one. Resolves when the opening ends: after the user tears the pack open, or at once with `auto`. */
-export function startPack({ auto = false, setId = latestSetId } = {}): Promise<void> {
+export function startPack({ auto = false, setId = latestSetId, def, free = false }: { auto?: boolean; setId?: string; def?: PackDef; free?: boolean } = {}): Promise<void> {
   cancelPackCompletion();
   if (autoRevealing) return autoRevealing.done;
   if (opening) {
@@ -124,7 +126,16 @@ export function startPack({ auto = false, setId = latestSetId } = {}): Promise<v
   }
   const isNew = !store.save.pack || store.save.pack.every((p) => p.result);
   if (isNew) {
-    store.save.pack = makePack(Math.random, setId);
+    const order = def ?? standardPack(setId);
+    const useFree = free || (!def && freePackReady(store.save));
+    if (useFree) {
+      if (!freePackReady(store.save)) return Promise.resolve();
+      store.save.lastFree = Date.now();
+    } else if (!pay(store.save, order.price)) {
+      toast(`You need ${order.price - store.save.wallet} more ${CURRENCY} for that pack.`);
+      return Promise.resolve();
+    }
+    store.save.pack = drawPack(order);
     stackIndex = 0;
     persist();
     if (!reducedMotion()) {
@@ -421,9 +432,12 @@ export function summaryScreen(): void {
     + `<div class="summary-heading"><span class="edition-label">${packSetName().toUpperCase()}</span><h1 tabindex="-1">Your pack</h1><p class="intro">Five legends added to your collection${discoveries}.</p></div>`
     + `<div class="summary-cards">${pack.map((p, i) => packItem(p, i)).join('')}</div>`
     + unlockedByPack(pack, store.save.owned).map((s) => `<div class="story-banner" role="status"><span class="edition-label">STORY UNLOCKED</span><strong>${s.title}</strong><a class="secondary" href="#stories">Open Stories</a></div>`).join('')
-    + `<div class="pack-actions"><button class="primary" id="another">Open another pack</button><a class="collection-link" href="#collection">View collection</a></div>`
+    + `<div class="pack-actions"><button class="primary" id="another">Back to packs</button><a class="collection-link" href="#collection">View collection</a></div>`
     + `</section>`;
-  $('#another').onclick = () => startPack();
+  $('#another').onclick = () => {
+    location.hash = 'packs';
+    navigate();
+  };
   $('.summary-heading h1').focus({ preventScroll: true });
   // wide layout: the heading arrives above the cards, so glide the label and cards down instead of jumping
   const delta = from === undefined ? 0 : from - $('.summary-cards').getBoundingClientRect().top;
@@ -465,7 +479,8 @@ function pullInfoHTML(p: PackSlot): string {
   const badge = r.treatmentUnlocked
     ? `<span class="treatment-unlocked">✦ ${r.treatmentUnlocked.toUpperCase()} TREATMENT UNLOCKED</span>`
     : `<span class="duplicate-label">+1 COPY · ${r.after} OWNED</span>`;
-  return `<div class="pull-info"><div class="pull-badges">${tag}${badge}</div>`
+  const payout = r.isNew ? '' : `<span class="payout">+${DUPLICATE_VALUE[rarity]} ${CURRENCY.toUpperCase()}</span>`;
+  return `<div class="pull-info"><div class="pull-badges">${tag}${badge}${payout}</div>`
     + `<p>${next ? `${r.after} / ${next.copies} copies toward ${next.name}` : 'Divine treatment · Highest treatment'}</p></div>`;
 }
 
@@ -547,11 +562,13 @@ export function revealPositions(positions: number[], announce = true): PackSlot[
     const added = addCopy(store.save.owned, pack[i].id);
     store.save.owned = added.owned;
     pack[i].result = added.result;
+    if (!added.result.isNew) payDuplicate(store.save, pack[i].id);
   }
   if (fresh.length) {
     resumeNotice = false;
     persist();
     refreshPack(fresh);
+    collectMilestones();
     progress();
     if (announce) announcePull(revealAnnouncement(fresh));
   }

@@ -93,8 +93,14 @@ export interface StoryProgress {
 }
 
 export interface Save {
-  version: 2;
+  version: 3;
   owned: Record<string, number>;
   pack: PackSlot[] | null;
   stories: Record<string, StoryProgress>;
+  /** Drachmae available to spend on packs. */
+  wallet: number;
+  /** Milestone ids already paid out. */
+  claims: Record<string, true>;
+  /** When the free pack was last taken (ms since epoch); 0 if never. */
+  lastFree: number;
 }

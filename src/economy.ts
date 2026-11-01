@@ -1,0 +1,193 @@
+import { cards, getCard, latestSetId, makePack, setName } from './cards';
+import { stories } from './stories';
+import type { Card, Category, PackSlot, Rarity, Save } from './types';
+
+export const CURRENCY = 'Drachmae';
+
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
+
+export const FREE_PACK_HOURS = 6;
+/** Special packs rotate in slots of this many days and are on offer for the first LIVE_DAYS of each slot. */
+export const SLOT_DAYS = 4;
+export const LIVE_DAYS = 2;
+
+/** Drachmae paid for a card you already own. */
+export const DUPLICATE_VALUE: Record<Rarity, number> = { Common: 3, Uncommon: 6, Rare: 15, Epic: 40, Legendary: 100 };
+export const TIER_REWARD: Record<Rarity, number> = { Common: 50, Uncommon: 100, Rare: 200, Epic: 300, Legendary: 500 };
+export const CATEGORY_REWARD = 250;
+export const STORY_REWARD = 150;
+
+export interface PackDef {
+  id: string;
+  name: string;
+  blurb: string;
+  price: number;
+  setId: string;
+  accepts?: (card: Card) => boolean;
+  guarantee?: Rarity;
+}
+
+export const standardPack = (setId = latestSetId): PackDef => ({
+  id: 'standard',
+  name: 'Standard pack',
+  blurb: 'Five cards from the full set.',
+  price: 100,
+  setId,
+});
+
+export const premiumPack = (setId = latestSetId): PackDef => ({
+  id: 'premium',
+  name: 'Premium pack',
+  blurb: 'Five cards, one of them guaranteed Epic or better.',
+  price: 250,
+  setId,
+  guarantee: 'Epic',
+});
+
+export const SPECIAL_PRICE = 150;
+
+/** Every themed pack that can come around: one per card category and one per story, from the latest set. */
+export function specialPacks(setId = latestSetId): PackDef[] {
+  const inSet = cards.filter((c) => c.setId === setId);
+  const categories = [...new Set(inSet.map((c) => c.category))] as Category[];
+  const byCategory = categories.map((category): PackDef => ({
+    id: `category-${category.toLowerCase()}`,
+    name: `${category} pack`,
+    blurb: `Five cards, all ${category}.`,
+    price: SPECIAL_PRICE,
+    setId,
+    accepts: (c) => c.category === category,
+  }));
+  const byStory = stories.map((story): PackDef => {
+    const ids = new Set([...story.core, ...story.supporting]);
+    return {
+      id: `story-${story.id}`,
+      name: `${story.title} pack`,
+      blurb: 'Five cards drawn only from this story’s cast.',
+      price: SPECIAL_PRICE,
+      setId,
+      accepts: (c) => ids.has(c.id),
+    };
+  });
+  return [...byCategory, ...byStory];
+}
+
+/** Deterministic PRNG so every player sees the same offer at the same time. */
+function mulberry32(seed: number): () => number {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffled(ids: string[], cycle: number): string[] {
+  const random = mulberry32(cycle * 7919 + 17);
+  const out = [...ids];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/** The pack id on offer in a slot. Every pack comes round once per cycle, and none repeats back to back. */
+function slotOffer(ids: string[], slot: number): string {
+  const n = ids.length;
+  const cycle = Math.floor(slot / n);
+  const order = shuffled(ids, cycle);
+  if (cycle > 0 && n > 1) {
+    const prev = shuffled(ids, cycle - 1);
+    if (order[0] === prev[n - 1]) [order[0], order[1]] = [order[1], order[0]];
+  }
+  return order[slot % n];
+}
+
+export interface SpecialOffer {
+  def: PackDef;
+  endsAt: number;
+}
+
+export function activeSpecial(now = Date.now(), setId = latestSetId): SpecialOffer | null {
+  const defs = specialPacks(setId);
+  if (!defs.length) return null;
+  const length = SLOT_DAYS * DAY;
+  const slot = Math.floor(now / length);
+  const endsAt = slot * length + LIVE_DAYS * DAY;
+  if (now >= endsAt) return null;
+  const id = slotOffer(defs.map((d) => d.id), slot);
+  return { def: defs.find((d) => d.id === id)!, endsAt };
+}
+
+/** When the next special pack goes on offer (or now, if one is). */
+export function nextSpecialAt(now = Date.now()): number {
+  const length = SLOT_DAYS * DAY;
+  const slot = Math.floor(now / length);
+  return now < slot * length + LIVE_DAYS * DAY ? now : (slot + 1) * length;
+}
+
+export const freePackReadyAt = (save: Save) => save.lastFree + FREE_PACK_HOURS * HOUR;
+export const freePackReady = (save: Save, now = Date.now()) => now >= freePackReadyAt(save);
+
+/** Charge for a pack. Returns false, and changes nothing, if the wallet can't cover it. */
+export function pay(save: Save, price: number): boolean {
+  if (price > save.wallet) return false;
+  save.wallet -= price;
+  return true;
+}
+
+/** Pays out the duplicate value of a card that was already owned. Returns the amount. */
+export function payDuplicate(save: Save, cardId: string): number {
+  const value = DUPLICATE_VALUE[getCard(cardId).rarity];
+  save.wallet += value;
+  return value;
+}
+
+export const drawPack = (def: PackDef, random = Math.random): PackSlot[] => makePack(random, def.setId, { accepts: def.accepts, guarantee: def.guarantee });
+
+export interface Milestone {
+  id: string;
+  label: string;
+  reward: number;
+  done: (save: Save) => boolean;
+}
+
+const ownsAll = (save: Save, group: Card[]) => group.length > 0 && group.every((c) => save.owned[c.id]);
+
+export function milestones(): Milestone[] {
+  const out: Milestone[] = [];
+  const setIds = [...new Set(cards.map((c) => c.setId))];
+  for (const setId of setIds) {
+    const inSet = cards.filter((c) => c.setId === setId);
+    for (const rarity of Object.keys(TIER_REWARD) as Rarity[]) {
+      const group = inSet.filter((c) => c.rarity === rarity);
+      if (group.length) out.push({ id: `tier:${setId}:${rarity}`, label: `All ${rarity} cards in ${setName(setId)}`, reward: TIER_REWARD[rarity], done: (s) => ownsAll(s, group) });
+    }
+    for (const category of [...new Set(inSet.map((c) => c.category))]) {
+      const group = inSet.filter((c) => c.category === category);
+      out.push({ id: `category:${setId}:${category}`, label: `All ${category} in ${setName(setId)}`, reward: CATEGORY_REWARD, done: (s) => ownsAll(s, group) });
+    }
+  }
+  for (const story of stories) out.push({ id: `story:${story.id}`, label: `Finish ${story.title}`, reward: STORY_REWARD, done: (s) => !!s.stories[story.id]?.completed });
+  return out;
+}
+
+/** Pays every milestone that is now met and not yet paid. Returns what was paid. */
+export function claimMilestones(save: Save): Milestone[] {
+  const paid = milestones().filter((m) => !save.claims[m.id] && m.done(save));
+  for (const m of paid) {
+    save.claims[m.id] = true;
+    save.wallet += m.reward;
+  }
+  return paid;
+}
+
+export function formatWait(ms: number): string {
+  const minutes = Math.max(1, Math.ceil(ms / 60_000));
+  if (minutes < 60) return `${minutes}m`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ${minutes % 60}m`;
+  return `${Math.floor(hours / 24)}d ${hours % 24}h`;
+}
