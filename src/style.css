@@ -668,3 +668,16 @@ footer{margin-top:20px}
 .collection-tools select{padding-right:42px;background-position:right 18px center}
 .shop .set-grid{grid-template-columns:1fr}.shop .set-panel{max-width:none}.buy{white-space:nowrap}
 .set-select select{appearance:none;-webkit-appearance:none;padding:8px 42px 8px 14px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23d1ad6a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 18px center;background-size:11px}
+/* Summary cards match the size of the cards in the opening: same row width and gap when wide, same width as the stack card on tablets. */
+@media(min-width:1201px){.pack-summary{max-width:1520px}.summary-cards{gap:20px}}
+@media(min-width:601px) and (max-width:1200px){
+.summary-cards{display:flex;flex-wrap:wrap;justify-content:center;gap:24px 20px;max-width:none}
+.summary-cards .pack-item,.summary-cards .pack-item:nth-child(4),.summary-cards .pack-item:last-child{flex:none;width:clamp(190px,calc((100svh - 430px)*.56),270px)!important;grid-column:auto}
+}
+
+/* Wide layout: the pack you tear open is exactly one card in size. */
+@media(min-width:1201px){
+.pack-stage{container-type:inline-size}
+.opening-wrapper{width:calc((min(100cqw,1520px,(100svh - 380px)*2.8 + 80px) - 80px)/5);height:auto;aspect-ratio:.56}
+.opening-wrapper .foil-body .pack-display{width:100%;height:100%;margin:0}
+}
