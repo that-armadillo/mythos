@@ -76,7 +76,7 @@ export function collection(): void {
 
   $('#main').innerHTML = `<section class="collection-screen">`
     + `<div class="collection-heading"><h1>Your Collection</h1><div class="set-select"><label for="collection-set">Set</label><select id="collection-set">${setOptions}</select></div></div>`
-    + `<div class="collection-stats"><strong>${discovered} of ${total} discovered</strong><div class="progress-track"><div style="width:${total ? (discovered / total) * 100 : 0}%"></div></div><span>${copies} total copies</span></div>`
+    + `<div class="collection-stats"><strong>${discovered} of ${total} discovered${total && discovered === total ? ' <span class="complete-badge">✦ Complete</span>' : ''}</strong><div class="progress-track"><div style="width:${total ? (discovered / total) * 100 : 0}%"></div></div><span>${copies} total copies</span></div>`
     + `<div class="filter-row"><div class="filters" role="group" aria-label="Card categories">${filterButtons}</div></div>`
     + `<div class="filter-row collection-tools"><input type="search" id="collection-search" placeholder="Search cards" aria-label="Search cards by name" value="${search.replace(/"/g, '&quot;')}">`
     + `<div class="tool-field"><span aria-hidden="true">Show</span><select id="collection-status" aria-label="Show">${STATUSES.map((v) => `<option value="${v}" ${v === status ? 'selected' : ''}>${STATUS_LABELS[v]}</option>`).join('')}</select></div>`

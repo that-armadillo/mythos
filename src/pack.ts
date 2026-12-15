@@ -1,4 +1,4 @@
-import { addCopy, getCard, nextTreatment, PACK_SIZE, PACK_SIZE_WORD, latestSetId, setInfo, setName, splitName } from './cards';
+import { addCopy, setsCompletedByPack, getCard, nextTreatment, PACK_SIZE, PACK_SIZE_WORD, latestSetId, setInfo, setName, splitName } from './cards';
 import { unlockedByPack } from './stories';
 import { cardHTML } from './card-view';
 import { $, $$, $maybe, progress, reducedMotion, toast } from './dom';
@@ -34,8 +34,9 @@ const busy = () => !!(opening || stackTransition || autoRevealing);
 const packSetId = () => (store.save.pack ? getCard(store.save.pack[0].id).setId : latestSetId);
 const packSetName = () => setName(packSetId());
 
-export function wrapperHTML(setId = packSetId()): string {
-  return `<div class="pack-display" role="img" aria-label="Sealed ${setName(setId)} booster pack"><div class="wrapper-face"><span class="wrapper-brand">MYTHOS</span><div class="seal">${seal.replace('0 0 100 105', '12 0 84 101')}</div><h2>${splitName(setInfo(setId).name).join(' <br>').toUpperCase()}</h2><div class="pack-rule"></div><span class="wrapper-edition">VOL. ${setInfo(setId).volume}</span></div><span class="wrapper-notch" aria-hidden="true"></span></div>`;
+/** `shiny` marks a completed set; only Home and Packs pass it, so the tear animation keeps the plain foil. */
+export function wrapperHTML(setId = packSetId(), shiny = false): string {
+  return `<div class="pack-display${shiny ? ' is-complete' : ''}" role="img" aria-label="Sealed ${setName(setId)} booster pack${shiny ? ', set complete' : ''}">${shiny ? '<span class="complete-ribbon" aria-hidden="true">COMPLETE</span>' : ''}<div class="wrapper-face"><span class="wrapper-brand">MYTHOS</span><div class="seal">${seal.replace('0 0 100 105', '12 0 84 101')}</div><h2>${splitName(setInfo(setId).name).join(' <br>').toUpperCase()}</h2><div class="pack-rule"></div><span class="wrapper-edition">VOL. ${setInfo(setId).volume}</span></div><span class="wrapper-notch" aria-hidden="true"></span></div>`;
 }
 
 // ---- Opening animation ----
@@ -433,6 +434,7 @@ export function summaryScreen(): void {
   $('#main').innerHTML = `<section class="pack-summary">`
     + `<div class="summary-heading"><span class="edition-label">${packSetName().toUpperCase()}</span><h1 tabindex="-1">Your pack</h1><p class="intro">${PACK_SIZE_WORD} legends added to your collection${discoveries}${earnedHTML}.</p></div>`
     + `<div class="summary-cards">${pack.map((p, i) => packItem(p, i)).join('')}</div>`
+    + setsCompletedByPack(pack, store.save.owned).map((s) => `<div class="story-banner set-complete-banner" role="status"><span class="edition-label">SET COMPLETE</span><strong>${s.name}</strong><span>All ${s.cards} cards discovered</span></div>`).join('')
     + unlockedByPack(pack, store.save.owned).map((s) => `<div class="story-banner" role="status"><span class="edition-label">STORY UNLOCKED</span><strong>${s.title}</strong><a class="secondary" href="#stories">Open Stories</a></div>`).join('')
     + `<div class="pack-actions"><button class="primary" id="another">Back to packs</button><a class="collection-link" href="#collection">View collection</a></div>`
     + `</section>`;
