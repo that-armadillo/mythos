@@ -1,7 +1,7 @@
 import { cards, getCard, latestSetId, nextTreatment, sets, setInfo, setName, setSize, treatment, treatments } from './cards';
 import { cardHTML } from './card-view';
 import { showDialog } from './dialogs';
-import { storiesForCard } from './stories';
+import { storiesAwaiting, storiesForCard } from './stories';
 import { $, $$, progress } from './dom';
 import { CATEGORY_FILTERS, selectCards, SORTS, STATUSES } from './collection-filter';
 import type { CategoryFilter, Sort, Status } from './collection-filter';
@@ -50,8 +50,11 @@ export function resetCollectionView(): void {
 
 function collectionItemHTML(c: Card): string {
   const count = store.save.owned[c.id] || 0;
-  const label = `${c.name}, ${count} copies, ${c.rarity}, ${count ? treatment(count) : 'undiscovered'} treatment`;
+  const awaiting = storiesAwaiting(c.id, store.save.owned).map((s) => s.title);
+  const needed = awaiting.length ? `, needed to unlock ${awaiting.join(' and ')}` : '';
+  const label = `${c.name}, ${count} copies, ${c.rarity}, ${count ? treatment(count) : 'undiscovered'} treatment${needed}`;
   return `<button class="collection-item card-button ${!count ? 'is-undiscovered' : ''}" data-detail="${c.id}" aria-label="${label}">`
+    + (awaiting.length ? `<span class="story-pip" title="Needed for ${awaiting.join(', ')}" aria-hidden="true">✦ STORY</span>` : '')
     + cardHTML(c, count, { hidden: !count })
     + `<div class="collection-card-meta"><span>${c.name}</span><span>${count ? `×${count}` : '—'}</span></div></button>`;
 }

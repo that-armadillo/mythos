@@ -694,3 +694,6 @@ footer{margin-top:20px}
 .collection-grid{margin-top:24px}
 .summary-earned{color:var(--gold);font-weight:600;white-space:nowrap}
 .home-hint{margin-top:14px;font-size:13px;color:var(--muted);letter-spacing:.02em}
+/* Story pip: an undiscovered card that a locked story still needs */
+.collection-item{position:relative}
+.story-pip{position:absolute;z-index:2;top:-9px;left:50%;transform:translateX(-50%);font:600 10px var(--sans);letter-spacing:1.4px;color:var(--gold);background:#16191a;border:1px solid #716348;border-radius:3px;padding:3px 8px;white-space:nowrap;pointer-events:none}

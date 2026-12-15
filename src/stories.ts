@@ -17,6 +17,10 @@ export const storiesForCard = (cardId: string) => stories.filter((s) => s.core.i
 
 export const isUnlocked = (story: Story, owned: Record<string, number>) => story.core.every((id) => owned[id]);
 
+/** Locked stories that still need this card to unlock (empty once the card is owned). */
+export const storiesAwaiting = (cardId: string, owned: Record<string, number>) =>
+  owned[cardId] ? [] : stories.filter((s) => s.core.includes(cardId) && !isUnlocked(s, owned));
+
 /** True when any one of the choice's required cards is owned (or none are required). */
 export const choiceAvailable = (choice: Choice, owned: Record<string, number>) => !choice.requires || choice.requires.some((id) => owned[id]);
 
