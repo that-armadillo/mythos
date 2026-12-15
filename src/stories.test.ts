@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cards, cleanSave } from './cards';
-import { choiceAvailable, getScene, isUnlocked, stories, unlockedByPack } from './stories';
+import { choiceAvailable, getScene, isUnlocked, stories, storiesAwaiting, unlockedByPack } from './stories';
 
 const cardIds = new Set(cards.map((c) => c.id));
 
@@ -116,5 +116,15 @@ describe('cleanSave story progress', () => {
 
   it('loads old saves with no story data', () => {
     expect(cleanSave({ version: 2, owned: { zeus: 1 }, pack: null }).stories).toEqual({});
+  });
+});
+
+describe('storiesAwaiting', () => {
+  it('lists locked stories that need a missing core card, and nothing once it is owned', () => {
+    const story = stories[0];
+    const [first, ...rest] = story.core;
+    const owned = Object.fromEntries(rest.map((id) => [id, 1]));
+    expect(storiesAwaiting(first, owned).map((s) => s.id)).toContain(story.id);
+    expect(storiesAwaiting(first, { ...owned, [first]: 1 })).toEqual([]);
   });
 });
