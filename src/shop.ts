@@ -1,4 +1,4 @@
-import { PACK_SIZE, setComplete, sets } from './cards';
+import { getCard, PACK_SIZE, setComplete, sets } from './cards';
 import { $, $$, $maybe, progress } from './dom';
 import { activeSpecial, CURRENCY, formatWait, FREE_PACK_HOURS, freePackReadyAt, nextSpecialAt, premiumPack, standardPack, type PackDef } from './economy';
 import { startPack, wrapperHTML } from './pack';
@@ -34,6 +34,18 @@ function specialOfferHTML(now: number): string {
     + `<h2>${esc(offer.def.name)}</h2><p>${esc(offer.def.blurb)}</p>${priceButton(offer.def, 'Buy pack')}</article>`;
 }
 
+function historyHTML(): string {
+  const list = store.save.history;
+  if (!list.length) return '';
+  const date = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const rows = list.map((h) => `<li><div class="history-meta"><strong>${esc(h.name)}</strong><time datetime="${new Date(h.at).toISOString()}">${date.format(h.at)}</time></div>`
+    + `<div class="history-cards">${h.cards.map((c) => {
+      const card = getCard(c.id);
+      return `<span class="history-card odds-${card.rarity.toLowerCase()}">${c.isNew ? '<span class="history-new" aria-label="new">✦</span>' : ''}${esc(card.name)}</span>`;
+    }).join('')}</div></li>`).join('');
+  return `<section class="pack-history" aria-labelledby="history-title"><h2 id="history-title">Recent packs</h2><ol>${rows}</ol></section>`;
+}
+
 /** Order a pack: look up the definition from the button's data. */
 function defFor(id: string, setId: string): PackDef | undefined {
   if (id === 'standard') return standardPack(setId);
@@ -50,7 +62,7 @@ export function packsScreen(): void {
     + `<div class="buy-row">${priceButton(standardPack(set.id), 'Standard pack')}${priceButton(premiumPack(set.id), 'Premium pack', 'secondary')}</div></div></article>`).join('');
   $('#main').innerHTML = `<section class="sets-screen shop"><div class="sets-heading"><span class="edition-label">MYTHOS</span><h1>Packs</h1>`
     + `<p class="intro">You have <strong class="wallet-inline">${store.save.wallet} ${CURRENCY}</strong>. Duplicates and milestones earn more.</p></div>`
-    + `<div class="offer-row">${freeOfferHTML(now)}${specialOfferHTML(now)}</div><div class="set-grid">${panels}</div></section>`;
+    + `<div class="offer-row">${freeOfferHTML(now)}${specialOfferHTML(now)}</div><div class="set-grid">${panels}</div>${historyHTML()}</section>`;
   $maybe('#take-free')?.addEventListener('click', () => startPack({ free: true }));
   $$('.buy').forEach((b) => (b.onclick = () => {
     const def = defFor(b.dataset.pack!, b.dataset.set!);

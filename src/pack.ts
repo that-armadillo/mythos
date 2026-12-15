@@ -3,6 +3,7 @@ import { unlockedByPack } from './stories';
 import { cardHTML } from './card-view';
 import { $, $$, $maybe, progress, reducedMotion, toast } from './dom';
 import { CURRENCY, DUPLICATE_VALUE, drawPack, freePackReady, pay, payDuplicate, standardPack, type PackDef } from './economy';
+import { recordPack } from './history';
 import { collectMilestones } from './rewards';
 import { navigate } from './router';
 import { hasUnfinishedPack, persist, store } from './store';
@@ -137,6 +138,7 @@ export function startPack({ auto = false, setId = latestSetId, def, free = false
       return Promise.resolve();
     }
     store.save.pack = drawPack(order);
+    store.save.packName = useFree ? 'Free pack' : order.name;
     stackIndex = 0;
     persist();
     if (!reducedMotion()) {
@@ -562,6 +564,7 @@ export function revealPositions(positions: number[], announce = true): PackSlot[
   const pack = store.save.pack;
   if (!pack || positions.some((i) => !Number.isInteger(i) || i < 0 || i > LAST)) throw new Error('Invalid reveal');
   const fresh = [...new Set(positions)].filter((i) => !pack[i].result);
+  const wasFinished = pack.every((p) => p.result);
   for (const i of fresh) {
     const added = addCopy(store.save.owned, pack[i].id);
     store.save.owned = added.owned;
@@ -570,6 +573,7 @@ export function revealPositions(positions: number[], announce = true): PackSlot[
   }
   if (fresh.length) {
     resumeNotice = false;
+    if (!wasFinished) recordPack(store.save);
     persist();
     refreshPack(fresh);
     collectMilestones();
