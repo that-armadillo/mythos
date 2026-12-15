@@ -1,4 +1,5 @@
-import { getCard, latestSetId, setComplete, setInfo, splitName } from './cards';
+import { getCard, latestSetId, ownsEverything, setComplete, setInfo, splitName } from './cards';
+import { questById, questState } from './quests';
 import { cardHTML } from './card-view';
 import { collection, showCardInCollection } from './collection';
 import { $, $$, $maybe, progress } from './dom';
@@ -30,6 +31,9 @@ function home(): void {
     };
     $('.home-actions').insertAdjacentHTML('afterend', `<p class="home-hint">Next free pack in ${formatWait(freePackReadyAt(store.save) - Date.now())}</p>`);
   }
+  const quest = questState(store.save, ownsEverything(store.save.owned));
+  const today = questById(quest.id);
+  ($maybe('.home-hint') ?? $('.home-actions')).insertAdjacentHTML('afterend', `<p class="home-quest">Daily quest: <strong>${today.label}</strong> · <span class="quest-count">${quest.claimed ? 'done ✓' : `${quest.progress} / ${today.goal}`}</span></p>`);
   const pinned = store.save.showcase;
   if (pinned.length) {
     $('.home').insertAdjacentHTML('beforeend', `<section class="pinned" aria-label="Your showcase"><span class="edition-label">YOUR SHOWCASE</span><div class="pinned-cards">`

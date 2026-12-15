@@ -109,6 +109,8 @@ export interface Save {
   packName: string | null;
   /** Finished packs, newest first. */
   history: PackRecord[];
+  /** Daily quest progress; `day` is the local date it belongs to ("" before the first one). */
+  quest: { day: string; id: string; progress: number; claimed: boolean };
 }
 
 export interface PackRecord {

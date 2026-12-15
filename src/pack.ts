@@ -1,9 +1,10 @@
-import { addCopy, setsCompletedByPack, getCard, nextTreatment, PACK_SIZE, PACK_SIZE_WORD, latestSetId, setInfo, setName, splitName } from './cards';
+import { addCopy, ownsEverything, setsCompletedByPack, getCard, nextTreatment, PACK_SIZE, PACK_SIZE_WORD, latestSetId, setInfo, setName, splitName } from './cards';
 import { unlockedByPack } from './stories';
 import { cardHTML } from './card-view';
 import { $, $$, $maybe, progress, reducedMotion, toast } from './dom';
 import { CURRENCY, DUPLICATE_VALUE, drawPack, freePackReady, pay, payDuplicate, standardPack, type PackDef } from './economy';
 import { recordPack } from './history';
+import { advanceQuest, QUEST_REWARD } from './quests';
 import { collectMilestones } from './rewards';
 import { navigate } from './router';
 import { hasUnfinishedPack, persist, store } from './store';
@@ -565,6 +566,8 @@ export function revealPositions(positions: number[], announce = true): PackSlot[
   if (!pack || positions.some((i) => !Number.isInteger(i) || i < 0 || i > LAST)) throw new Error('Invalid reveal');
   const fresh = [...new Set(positions)].filter((i) => !pack[i].result);
   const wasFinished = pack.every((p) => p.result);
+  // Judged before the reveal, so the pull that finishes the collection can still count as a discovery.
+  const ownedEverything = ownsEverything(store.save.owned);
   for (const i of fresh) {
     const added = addCopy(store.save.owned, pack[i].id);
     store.save.owned = added.owned;
@@ -574,9 +577,11 @@ export function revealPositions(positions: number[], announce = true): PackSlot[
   if (fresh.length) {
     resumeNotice = false;
     if (!wasFinished) recordPack(store.save);
+    const questPaid = advanceQuest(store.save, fresh.map((i) => ({ card: getCard(pack[i].id), slot: pack[i] })), ownedEverything);
     persist();
     refreshPack(fresh);
-    collectMilestones();
+    const milestonePaid = collectMilestones();
+    if (questPaid) toast(`Daily quest complete · +${QUEST_REWARD} ${CURRENCY}${milestonePaid ? ` · milestones +${milestonePaid}` : ''}`);
     progress();
     if (announce) announcePull(revealAnnouncement(fresh));
   }
