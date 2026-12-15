@@ -2,10 +2,11 @@ import { cards, getCard, latestSetId, nextTreatment, sets, setInfo, setName, set
 import { cardHTML } from './card-view';
 import { showDialog } from './dialogs';
 import { storiesAwaiting, storiesForCard } from './stories';
-import { $, $$, progress } from './dom';
+import { $, $$, progress, toast } from './dom';
 import { CATEGORY_FILTERS, selectCards, SORTS, STATUSES } from './collection-filter';
 import type { CategoryFilter, Sort, Status } from './collection-filter';
-import { store } from './store';
+import { persist, store } from './store';
+import { SHOWCASE_SIZE, togglePin } from './showcase';
 import type { Card } from './types';
 
 const STATUS_LABELS: Record<Status, string> = { all: 'All cards', owned: 'Owned', missing: 'Missing' };
@@ -145,5 +146,21 @@ function detail(id: string): void {
     + `<p>${next ? `Progress to ${next.name}: ${count} / ${next.copies}` : 'Divine treatment unlocked · Highest treatment'}</p>`
     + (next ? `<p class="next-treatment-description">${next.description}</p>` : '')
     + `<div class="treatment-steps">${steps}</div>`
-    + `</div></div></div>`);
+    + `</div>`
+    + (count ? `<button class="secondary pin-toggle" id="pin-toggle"></button>` : '')
+    + `</div></div>`);
+  const pin = document.querySelector<HTMLButtonElement>('#pin-toggle');
+  if (!pin) return;
+  const sync = () => {
+    const on = store.save.showcase.includes(id);
+    pin.setAttribute('aria-pressed', String(on));
+    pin.textContent = on ? '✦ In your showcase · Unpin' : `Pin to showcase (${store.save.showcase.length} / ${SHOWCASE_SIZE})`;
+  };
+  sync();
+  pin.onclick = () => {
+    const outcome = togglePin(store.save, id);
+    if (outcome === 'full') return toast(`Your showcase holds ${SHOWCASE_SIZE} cards. Unpin one first.`);
+    persist();
+    sync();
+  };
 }

@@ -1,5 +1,6 @@
-import { latestSetId, setComplete, setInfo, splitName } from './cards';
-import { collection } from './collection';
+import { getCard, latestSetId, setComplete, setInfo, splitName } from './cards';
+import { cardHTML } from './card-view';
+import { collection, showCardInCollection } from './collection';
 import { $, $$, $maybe, progress } from './dom';
 import { storiesScreen, storyScreen } from './story-view';
 import { cancelAutoReveal, cancelOpening, cancelPackCompletion, cancelStackTransition, opening, packScreen, snapshotPackLayout, startPack, summaryScreen, wrapperHTML } from './pack';
@@ -28,6 +29,13 @@ function home(): void {
       location.hash = 'packs';
     };
     $('.home-actions').insertAdjacentHTML('afterend', `<p class="home-hint">Next free pack in ${formatWait(freePackReadyAt(store.save) - Date.now())}</p>`);
+  }
+  const pinned = store.save.showcase;
+  if (pinned.length) {
+    $('.home').insertAdjacentHTML('beforeend', `<section class="pinned" aria-label="Your showcase"><span class="edition-label">YOUR SHOWCASE</span><div class="pinned-cards">`
+      + pinned.map((id) => `<button class="card-button pinned-card" data-pinned="${id}" aria-label="${getCard(id).name}, open in collection">${cardHTML(getCard(id), store.save.owned[id])}</button>`).join('')
+      + `</div></section>`);
+    $$('[data-pinned]').forEach((b) => (b.onclick = () => showCardInCollection(b.dataset.pinned!)));
   }
   progress();
 }

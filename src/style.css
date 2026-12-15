@@ -707,3 +707,15 @@ footer{margin-top:20px}
 .set-complete-banner{border-color:#d1ad6a;background:linear-gradient(90deg,#cbaa6514,#cbaa652a,#cbaa6514)}
 .set-complete-banner span:last-child{color:var(--muted);font-size:14px}
 @media(prefers-reduced-motion:reduce){.pack-display.is-complete .wrapper-face:after{animation:none;opacity:0}}
+/* Home showcase: up to five pinned cards */
+.pinned{margin:56px auto 0;max-width:1000px;text-align:center}
+.pinned .edition-label{display:block;margin-bottom:18px}
+.pinned-cards{display:flex;flex-wrap:wrap;justify-content:center;gap:18px}
+.pinned-card{width:168px;flex:0 0 auto;transition:transform .2s}
+.pinned-card:hover{transform:translateY(-4px)}
+.pin-toggle{margin-top:20px;height:42px;padding:0 18px;border-radius:4px}
+.pin-toggle[aria-pressed=true]{border-color:#d1ad6a;color:var(--gold)}
+@media(max-width:650px){.pinned{margin-top:40px}.pinned-cards{gap:12px}.pinned-card{width:calc((100% - 24px)/3)}}
+@media(prefers-reduced-motion:reduce){.pinned-card{transition:none}.pinned-card:hover{transform:none}}
+@media(max-width:650px){.pinned-card .card-title{font-size:15px}.pinned-card .card-subtitle{font-size:10px}.pinned-card .card-top{font-size:7px}.pinned-card .card-art{min-height:56px}.pinned-card .card-inner{padding:8px 6px}}
+.pinned{margin-bottom:24px}

@@ -1,4 +1,5 @@
 import { olympus } from './data/olympus';
+import { cleanShowcase } from './showcase';
 import { cleanStories } from './stories';
 import type { Card, CopyResult, PackSlot, Rarity, Save, Treatment, TreatmentName } from './types';
 
@@ -122,7 +123,7 @@ export function addCopy(owned: Record<string, number>, id: string): { owned: Rec
 
 /** Validates untrusted saved data (localStorage) and migrates older saves. */
 export function cleanSave(raw: unknown): Save {
-  const data = (raw ?? {}) as { owned?: Record<string, unknown>; pack?: unknown; stories?: unknown; wallet?: unknown; claims?: unknown; lastFree?: unknown };
+  const data = (raw ?? {}) as { owned?: Record<string, unknown>; pack?: unknown; stories?: unknown; wallet?: unknown; claims?: unknown; lastFree?: unknown; showcase?: unknown };
   const owned: Record<string, number> = {};
   for (const c of cards) {
     const n = data.owned?.[c.id];
@@ -144,5 +145,5 @@ export function cleanSave(raw: unknown): Save {
   if (data.claims && typeof data.claims === 'object') {
     for (const [id, v] of Object.entries(data.claims).slice(0, 200)) if (v === true && id.length <= 80) claims[id] = true;
   }
-  return { version: 3, owned, pack, stories: cleanStories(data.stories), wallet: count(data.wallet) ?? STARTING_WALLET, claims, lastFree: count(data.lastFree) ?? 0 };
+  return { version: 3, owned, pack, stories: cleanStories(data.stories), wallet: count(data.wallet) ?? STARTING_WALLET, claims, lastFree: count(data.lastFree) ?? 0, showcase: cleanShowcase(data.showcase, owned) };
 }
