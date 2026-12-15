@@ -103,4 +103,6 @@ export interface Save {
   claims: Record<string, true>;
   /** When the free pack was last taken (ms since epoch); 0 if never. */
   lastFree: number;
+  /** Card ids pinned to the Home showcase, in pin order. */
+  showcase: string[];
 }
