@@ -719,3 +719,15 @@ footer{margin-top:20px}
 @media(prefers-reduced-motion:reduce){.pinned-card{transition:none}.pinned-card:hover{transform:none}}
 @media(max-width:650px){.pinned-card .card-title{font-size:15px}.pinned-card .card-subtitle{font-size:10px}.pinned-card .card-top{font-size:7px}.pinned-card .card-art{min-height:56px}.pinned-card .card-inner{padding:8px 6px}}
 .pinned{margin-bottom:24px}
+/* Recent packs on the Packs page */
+.pack-history{margin-top:48px}
+.pack-history h2{font:500 30px var(--serif);margin-bottom:14px}
+.pack-history ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.pack-history li{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.history-meta{display:flex;flex-direction:column;gap:2px;font-size:14px}
+.history-meta time{font-size:12px;color:var(--muted)}
+.history-cards{display:flex;flex-wrap:wrap;gap:6px}
+.history-card{font-size:13px;padding:3px 9px;border:1px solid var(--line);border-radius:3px;background:#ffffff06;color:#bcbeb2}
+.history-new{color:var(--gold);margin-right:5px}
+@media(max-width:650px){.pack-history li{grid-template-columns:1fr;gap:8px}.pack-history h2{font-size:26px}}
+.history-card.odds-rare{color:#8eb8dd}.history-card.odds-epic{color:#c49ae0}.history-card.odds-legendary{color:var(--gold);border-color:#716348}

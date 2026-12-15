@@ -105,4 +105,15 @@ export interface Save {
   lastFree: number;
   /** Card ids pinned to the Home showcase, in pin order. */
   showcase: string[];
+  /** Label of the pack in `pack` ("Free pack", "Premium pack", a themed name), for history. */
+  packName: string | null;
+  /** Finished packs, newest first. */
+  history: PackRecord[];
+}
+
+export interface PackRecord {
+  /** When the last card was revealed (ms since epoch). */
+  at: number;
+  name: string;
+  cards: { id: string; isNew: boolean }[];
 }
