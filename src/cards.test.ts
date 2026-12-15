@@ -113,7 +113,7 @@ describe('addCopy', () => {
 describe('cleanSave', () => {
   it('returns an empty version 3 save for missing or junk data', () => {
     for (const raw of [null, undefined, 42, 'x', [], { owned: 'nope' }]) {
-      expect(cleanSave(raw)).toEqual({ version: 3, owned: {}, pack: null, stories: {}, wallet: STARTING_WALLET, claims: {}, lastFree: 0, showcase: [], packName: null, history: [], quest: { day: '', progress: 0, claimed: false } });
+      expect(cleanSave(raw)).toEqual({ version: 3, owned: {}, pack: null, stories: {}, wallet: STARTING_WALLET, claims: {}, lastFree: 0, showcase: [], packName: null, history: [], quest: { day: '', id: '', progress: 0, claimed: false } });
     }
   });
 

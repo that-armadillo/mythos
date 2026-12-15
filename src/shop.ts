@@ -1,5 +1,5 @@
 import { getCard, ownsEverything, PACK_SIZE, setComplete, sets } from './cards';
-import { QUEST_REWARD, questFor, questState } from './quests';
+import { QUEST_REWARD, questById, questState } from './quests';
 import { $, $$, $maybe, progress } from './dom';
 import { activeSpecial, CURRENCY, formatWait, FREE_PACK_HOURS, freePackReadyAt, nextSpecialAt, premiumPack, standardPack, type PackDef } from './economy';
 import { startPack, wrapperHTML } from './pack';
@@ -36,8 +36,8 @@ function specialOfferHTML(now: number): string {
 }
 
 function questOfferHTML(now: number): string {
-  const state = questState(store.save, now);
-  const quest = questFor(state.day, ownsEverything(store.save.owned));
+  const state = questState(store.save, ownsEverything(store.save.owned), now);
+  const quest = questById(state.id);
   const pct = Math.min(100, (state.progress / quest.goal) * 100);
   return `<article class="offer quest-offer${state.claimed ? ' is-done' : ''}"><span class="edition-label">DAILY QUEST · +${QUEST_REWARD} ${CURRENCY.toUpperCase()}</span>`
     + `<h2>${esc(quest.label)}</h2>`
@@ -54,7 +54,7 @@ function historyHTML(): string {
   const rows = list.map((h) => `<li><div class="history-meta"><strong>${esc(h.name)}</strong><time datetime="${new Date(h.at).toISOString()}">${date.format(h.at)}</time></div>`
     + `<div class="history-cards">${h.cards.map((c) => {
       const card = getCard(c.id);
-      return `<span class="history-card odds-${card.rarity.toLowerCase()}">${c.isNew ? '<span class="history-new" aria-label="new">✦</span>' : ''}${esc(card.name)}</span>`;
+      return `<span class="history-card odds-${card.rarity.toLowerCase()}">${c.isNew ? '<span class="history-new" aria-hidden="true">✦</span>' : ''}${esc(card.name)}${c.isNew ? '<span class="sr-only"> (new)</span>' : ''}</span>`;
     }).join('')}</div></li>`).join('');
   return `<section class="pack-history" aria-labelledby="history-title"><h2 id="history-title">Recent packs</h2><ol>${rows}</ol></section>`;
 }

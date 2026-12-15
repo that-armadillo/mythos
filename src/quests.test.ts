@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cleanSave, getCard } from './cards';
 import { advanceQuest, cleanQuest, dayKey, QUEST_REWARD, questFor, QUESTS, questState } from './quests';
+
 import type { PackSlot } from './types';
 
 const reveal = (id: string, isNew = false) => {
@@ -32,13 +33,29 @@ describe('daily quest', () => {
     expect(advanceQuest(save, five, false, now)).toBe(QUEST_REWARD);
     expect(advanceQuest(save, five, false, now)).toBe(0);
     expect(save.wallet).toBe(QUEST_REWARD);
-    expect(questState(save, at(2026, 5, day + 1))).toEqual({ day: dayKey(at(2026, 5, day + 1)), progress: 0, claimed: false });
+    const next = at(2026, 5, day + 1);
+    expect(questState(save, false, next)).toEqual({ day: dayKey(next), id: questFor(dayKey(next), false).id, progress: 0, claimed: false });
+  });
+
+  it('keeps the same quest all day, even when the collection completes mid-day', () => {
+    // Find a day where dropping "discover" from the pool would pick a different quest.
+    const day = Array.from({ length: 28 }, (_, i) => dayKey(at(2026, 2, i + 1))).find((d) => questFor(d, false).id !== questFor(d, true).id)!;
+    const [y, m, d] = day.split('-').map(Number);
+    const now = at(y, m, d);
+    const save = cleanSave(null);
+    advanceQuest(save, [], false, now);
+    const started = { ...save.quest };
+    expect(questState(save, true, now)).toEqual(started);
+    advanceQuest(save, [], true, now);
+    expect(save.quest).toEqual(started);
   });
 
   it('cleans junk saved state', () => {
-    expect(cleanQuest(null)).toEqual({ day: '', progress: 0, claimed: false });
-    expect(cleanQuest({ day: 'yesterday', progress: 3, claimed: true })).toEqual({ day: '', progress: 0, claimed: false });
-    expect(cleanQuest({ day: '2026-01-02', progress: -1, claimed: 'yes' })).toEqual({ day: '2026-01-02', progress: 0, claimed: false });
-    expect(cleanQuest({ day: '2026-01-02', progress: 2, claimed: true })).toEqual({ day: '2026-01-02', progress: 2, claimed: true });
+    const none = { day: '', id: '', progress: 0, claimed: false };
+    expect(cleanQuest(null)).toEqual(none);
+    expect(cleanQuest({ day: 'yesterday', id: 'gods', progress: 3, claimed: true })).toEqual(none);
+    expect(cleanQuest({ day: '2026-01-02', id: 'fake', progress: 2 })).toEqual(none);
+    expect(cleanQuest({ day: '2026-01-02', id: 'gods', progress: -1, claimed: 'yes' })).toEqual({ day: '2026-01-02', id: 'gods', progress: 0, claimed: false });
+    expect(cleanQuest({ day: '2026-01-02', id: 'gods', progress: 2, claimed: true })).toEqual({ day: '2026-01-02', id: 'gods', progress: 2, claimed: true });
   });
 });

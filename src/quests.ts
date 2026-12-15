@@ -13,7 +13,7 @@ export interface Quest {
 
 const RANK = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'];
 
-/** Each one can be finished with the four free packs a day brings. */
+/** Each one can be finished with the four free packs a day brings, except "Discover a new card" late in a set, when only rare cards are left. */
 export const QUESTS: Quest[] = [
   { id: 'creature', label: 'Pull a Creatures card', goal: 1, counts: (c) => c.category === 'Creatures' },
   { id: 'rare', label: 'Pull a Rare or better', goal: 1, counts: (c) => RANK.indexOf(c.rarity) >= 2 },
@@ -38,16 +38,18 @@ export function questFor(day: string, allOwned: boolean): Quest {
   return pool[(dayNumber * 5) % pool.length];
 }
 
-/** The saved quest state for today (a new day starts fresh). */
-export function questState(save: Save, now = Date.now()): Save['quest'] {
+export const questById = (id: string) => QUESTS.find((q) => q.id === id)!;
+
+/** Today's saved quest state. A new day picks its quest once, so it can't change mid-day (e.g. when the collection completes). */
+export function questState(save: Save, allOwned: boolean, now = Date.now()): Save['quest'] {
   const day = dayKey(now);
-  return save.quest.day === day ? save.quest : { day, progress: 0, claimed: false };
+  return save.quest.day === day ? save.quest : { day, id: questFor(day, allOwned).id, progress: 0, claimed: false };
 }
 
 /** Count freshly revealed cards toward today's quest. Pays and returns the reward the moment it is met, else 0. */
 export function advanceQuest(save: Save, revealed: { card: Card; slot: PackSlot }[], allOwned: boolean, now = Date.now()): number {
-  const state = { ...questState(save, now) };
-  const quest = questFor(state.day, allOwned);
+  const state = { ...questState(save, allOwned, now) };
+  const quest = questById(state.id);
   if (!state.claimed) state.progress = Math.min(quest.goal, state.progress + revealed.filter((r) => quest.counts(r.card, r.slot)).length);
   let paid = 0;
   if (!state.claimed && state.progress >= quest.goal) {
@@ -62,7 +64,9 @@ export function advanceQuest(save: Save, revealed: { card: Card; slot: PackSlot 
 /** Validates untrusted saved quest state. */
 export function cleanQuest(raw: unknown): Save['quest'] {
   const q = (raw && typeof raw === 'object' ? raw : {}) as Partial<Save['quest']>;
-  const day = typeof q.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(q.day) ? q.day : '';
+  const known = typeof q.id === 'string' && QUESTS.some((x) => x.id === q.id);
+  const day = known && typeof q.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(q.day) ? q.day : '';
+  if (!day) return { day: '', id: '', progress: 0, claimed: false };
   const progress = typeof q.progress === 'number' && Number.isSafeInteger(q.progress) && q.progress >= 0 ? Math.min(q.progress, 100) : 0;
-  return { day, progress: day ? progress : 0, claimed: !!day && q.claimed === true };
+  return { day, id: q.id as string, progress, claimed: q.claimed === true };
 }
