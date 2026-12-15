@@ -27,5 +27,7 @@ export function toast(text: string): void {
 
 export function progress(): void {
   $('#nav-count').textContent = `${Object.keys(store.save.owned).length} / ${cards.length}`;
-  $('#wallet').textContent = String(store.save.wallet);
+  const wallet = $('#wallet');
+  wallet.textContent = String(store.save.wallet);
+  wallet.setAttribute('aria-label', `${store.save.wallet} Drachmae`);
 }

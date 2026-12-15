@@ -21,7 +21,7 @@ Copy the shape of `src/data/stories/theseus.ts` and add it to `stories`. `src/st
 
 ## Adding a set
 1. New `src/data/<set>.ts` with the cards (order = collector number, ids unique across sets).
-2. Append an entry to `setDefs` in `src/cards.ts`: `id`, `name`, `volume`, `backInk`, `blurb`, `data`; move `latest: true` to the newest set.
+2. Append an entry to `setDefs` in `src/cards.ts`: `id`, `name`, `volume`, `backInk`, `culture` (shown as a badge on card detail), `blurb`, `data`; move `latest: true` to the newest set.
 3. Optional: CSS under `.set-<id>` for a different card back. Stories and odds stay global.
 
 ## Rules

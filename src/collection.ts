@@ -1,4 +1,4 @@
-import { cards, getCard, nextTreatment, sets, setName, setSize, treatment, treatments } from './cards';
+import { cards, getCard, latestSetId, nextTreatment, sets, setInfo, setName, setSize, treatment, treatments } from './cards';
 import { cardHTML } from './card-view';
 import { showDialog } from './dialogs';
 import { storiesForCard } from './stories';
@@ -15,7 +15,7 @@ let filter: CategoryFilter = 'All';
 let status: Status = 'all';
 let search = '';
 let sort: Sort = 'number';
-let collectionSet = sets[0].id;
+let collectionSet = latestSetId;
 // Re-rendering replaces the select, so focus is restored only for keyboard users; after a mouse pick it would leave the control highlighted.
 let keyboardUsed = false;
 const setKeyboardUsed = (v: boolean): void => {
@@ -33,6 +33,7 @@ let pendingDetail: string | null = null;
 /** Go to the collection and open this card's detail. */
 export function showCardInCollection(id: string): void {
   pendingDetail = id;
+  collectionSet = getCard(id).setId;
   filter = 'All';
   status = 'all';
   search = '';
@@ -76,7 +77,7 @@ export function collection(): void {
     + `<div class="filter-row"><div class="filters" role="group" aria-label="Card categories">${filterButtons}</div></div>`
     + `<div class="filter-row collection-tools"><input type="search" id="collection-search" placeholder="Search cards" aria-label="Search cards by name" value="${search.replace(/"/g, '&quot;')}">`
     + `<div class="tool-field"><span aria-hidden="true">Show</span><select id="collection-status" aria-label="Show">${STATUSES.map((v) => `<option value="${v}" ${v === status ? 'selected' : ''}>${STATUS_LABELS[v]}</option>`).join('')}</select></div>`
-    + `<div class="tool-field"><span aria-hidden="true">Sort</span><select id="collection-sort" aria-label="Sort by">${SORTS.map((v) => `<option value="${v}" ${v === sort ? 'selected' : ''}>${SORT_LABELS[v]}</option>`).join('')}</select></label></div>`
+    + `<div class="tool-field"><span aria-hidden="true">Sort</span><select id="collection-sort" aria-label="Sort by">${SORTS.map((v) => `<option value="${v}" ${v === sort ? 'selected' : ''}>${SORT_LABELS[v]}</option>`).join('')}</select></div></div>`
     + `<div class="collection-grid">${visible.map(collectionItemHTML).join('')}</div>`
     + (visible.length ? '' : emptyHTML())
     + `</section>`;
@@ -131,7 +132,7 @@ function detail(id: string): void {
     + `<div class="detail-content">`
     + `<span class="edition-label">${setName(c.setId).toUpperCase()} · ${String(c.number).padStart(2, '0')} / ${setSize(c.setId)}</span>`
     + `<h2>${c.name}</h2>`
-    + `<div class="detail-badges"><span>Rarity: ${c.rarity}</span><span>${c.category}</span><span>Greek</span>${storiesForCard(c.id).map((s) => `<span>Story: ${s.title}</span>`).join('')}</div>`
+    + `<div class="detail-badges"><span>Rarity: ${c.rarity}</span><span>${c.category}</span><span>${setInfo(c.setId).culture}</span>${storiesForCard(c.id).map((s) => `<span>Story: ${s.title}</span>`).join('')}</div>`
     + `<h3>${c.subtitle}</h3><p class="mythology">${c.description}</p>`
     + `<div class="associations"><span>SYMBOLS & ASSOCIATIONS</span><p>${c.associations}</p></div>`
     + `<div class="treatment-detail">`
