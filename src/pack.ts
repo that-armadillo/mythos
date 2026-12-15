@@ -426,10 +426,12 @@ export function summaryScreen(): void {
   const pack = store.save.pack!;
   const newCount = pack.filter((p) => p.result?.isNew).length;
   const discoveries = newCount ? ` · ${newCount} new ${newCount === 1 ? 'discovery' : 'discoveries'}` : '';
+  const earned = pack.reduce((sum, p) => sum + (p.result && !p.result.isNew ? DUPLICATE_VALUE[getCard(p.id).rarity] : 0), 0);
+  const earnedHTML = earned ? ` · <span class="summary-earned">+${earned} ${CURRENCY}</span>` : '';
   const { cards: from, label: labelFrom, title: titleFrom } = packLayout;
   packLayout = {};
   $('#main').innerHTML = `<section class="pack-summary">`
-    + `<div class="summary-heading"><span class="edition-label">${packSetName().toUpperCase()}</span><h1 tabindex="-1">Your pack</h1><p class="intro">${PACK_SIZE_WORD} legends added to your collection${discoveries}.</p></div>`
+    + `<div class="summary-heading"><span class="edition-label">${packSetName().toUpperCase()}</span><h1 tabindex="-1">Your pack</h1><p class="intro">${PACK_SIZE_WORD} legends added to your collection${discoveries}${earnedHTML}.</p></div>`
     + `<div class="summary-cards">${pack.map((p, i) => packItem(p, i)).join('')}</div>`
     + unlockedByPack(pack, store.save.owned).map((s) => `<div class="story-banner" role="status"><span class="edition-label">STORY UNLOCKED</span><strong>${s.title}</strong><a class="secondary" href="#stories">Open Stories</a></div>`).join('')
     + `<div class="pack-actions"><button class="primary" id="another">Back to packs</button><a class="collection-link" href="#collection">View collection</a></div>`
@@ -488,7 +490,7 @@ function packItem(p: PackSlot, i: number, fresh = false, stack = false): string 
   const c = getCard(p.id);
   const r = p.result;
   const legendary = !!r && c.rarity === 'Legendary';
-  const visual = cardHTML(c, r?.after || 0, { back: !r, showTreatment: false });
+  const visual = cardHTML(c, r?.after || 0, { back: !r, showTreatment: !!r?.treatmentUnlocked });
   const tag = stack ? 'button' : 'div';
   const face = r
     ? `<${tag} class="card-display ${stack ? 'stack-face' : ''}" ${stack ? `data-advance="${i}"` : 'role="group"'} aria-label="${stack ? 'Continue after ' : ''}${c.name}${legendary ? ', Legendary rarity' : ''}${r.isNew ? ', New discovery' : ''}">`

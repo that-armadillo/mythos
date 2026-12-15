@@ -3,7 +3,7 @@ import { collection } from './collection';
 import { $, $$, $maybe, progress } from './dom';
 import { storiesScreen, storyScreen } from './story-view';
 import { cancelAutoReveal, cancelOpening, cancelPackCompletion, cancelStackTransition, opening, packScreen, snapshotPackLayout, startPack, summaryScreen, wrapperHTML } from './pack';
-import { freePackReady } from './economy';
+import { formatWait, freePackReady, freePackReadyAt } from './economy';
 import { packsScreen } from './shop';
 import { store } from './store';
 
@@ -27,6 +27,7 @@ function home(): void {
     open.onclick = () => {
       location.hash = 'packs';
     };
+    $('.home-actions').insertAdjacentHTML('afterend', `<p class="home-hint">Next free pack in ${formatWait(freePackReadyAt(store.save) - Date.now())}</p>`);
   }
   progress();
 }

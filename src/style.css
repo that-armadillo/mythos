@@ -692,3 +692,5 @@ footer{margin-top:20px}
 .story-panel-cards .story-card .story-card{width:auto;max-width:none}
 .story-panel .set-facts{flex-wrap:wrap}}
 .collection-grid{margin-top:24px}
+.summary-earned{color:var(--gold);font-weight:600;white-space:nowrap}
+.home-hint{margin-top:14px;font-size:13px;color:var(--muted);letter-spacing:.02em}
