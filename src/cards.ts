@@ -3,11 +3,13 @@ import { cleanStories } from './stories';
 import type { Card, CopyResult, PackSlot, Rarity, Save, Treatment, TreatmentName } from './types';
 
 export const PACK_SIZE = 5;
+/** PACK_SIZE spelled out, for copy like "Five cards". */
+export const PACK_SIZE_WORD = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][PACK_SIZE - 1] ?? String(PACK_SIZE);
 /** Drachmae a new or reset save starts with. */
 export const STARTING_WALLET = 300;
 
 /** To add a set: import its card data and append one entry here. Card ids must be unique across sets. */
-const setDefs = [{ id: 'olympus', name: 'Age of Olympus', volume: 'I', backInk: '#cbbb90', blurb: 'Gods, heroes and legends of ancient Greece.', data: olympus, latest: true }];
+const setDefs = [{ id: 'olympus', name: 'Age of Olympus', volume: 'I', backInk: '#cbbb90', culture: 'Greek', blurb: 'Gods, heroes and legends of ancient Greece.', data: olympus, latest: true }];
 
 export const cards: Card[] = setDefs.flatMap((set) => set.data.map((c, i) => ({ ...c, setId: set.id, number: i + 1 })));
 
