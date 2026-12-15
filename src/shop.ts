@@ -1,4 +1,4 @@
-import { PACK_SIZE, sets } from './cards';
+import { PACK_SIZE, setComplete, sets } from './cards';
 import { $, $$, $maybe, progress } from './dom';
 import { activeSpecial, CURRENCY, formatWait, FREE_PACK_HOURS, freePackReadyAt, nextSpecialAt, premiumPack, standardPack, type PackDef } from './economy';
 import { startPack, wrapperHTML } from './pack';
@@ -44,7 +44,7 @@ function defFor(id: string, setId: string): PackDef | undefined {
 
 export function packsScreen(): void {
   const now = Date.now();
-  const panels = sets.map((set) => `<article class="set-panel"><div class="set-art">${wrapperHTML(set.id)}</div><div class="set-info">`
+  const panels = sets.map((set) => `<article class="set-panel"><div class="set-art">${wrapperHTML(set.id, setComplete(set.id, store.save.owned))}</div><div class="set-info">`
     + `<span class="edition-label">${set.latest ? 'LATEST SET' : 'COLLECTION'}</span><h2>${set.name}</h2><p>${set.blurb}</p>`
     + `<div class="set-facts"><span>${set.cards} cards to discover</span><span>${PACK_SIZE} cards per pack</span><span>Premium guarantees an Epic or better</span></div>`
     + `<div class="buy-row">${priceButton(standardPack(set.id), 'Standard pack')}${priceButton(premiumPack(set.id), 'Premium pack', 'secondary')}</div></div></article>`).join('');

@@ -29,6 +29,13 @@ export const splitName = (name: string): [string, string] => {
 
 export const latestSetId = sets.find((s) => s.latest)!.id;
 
+/** True when every card in the set is owned. */
+export const setComplete = (setId: string, owned: Record<string, number>) => cards.every((c) => c.setId !== setId || owned[c.id] > 0);
+
+/** Sets this pack finished: complete now, and the pack holds a new card from the set. */
+export const setsCompletedByPack = (pack: PackSlot[], owned: Record<string, number>) =>
+  sets.filter((s) => setComplete(s.id, owned) && pack.some((p) => p.result?.isNew && getCard(p.id).setId === s.id));
+
 const byId = new Map(cards.map((c) => [c.id, c]));
 
 export function getCard(id: string): Card {

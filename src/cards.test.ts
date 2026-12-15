@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addCopy, cards, cleanSave, copyResult, makePack, nextTreatment, PACK_SIZE, pullCard, sets, STARTING_WALLET, treatment, weights } from './cards';
+import { addCopy, cards, cleanSave, copyResult, latestSetId, makePack, nextTreatment, PACK_SIZE, pullCard, setComplete, sets, setsCompletedByPack, STARTING_WALLET, treatment, weights } from './cards';
 import { cardSymbol } from './symbols';
 import type { Rarity } from './types';
 
@@ -147,5 +147,20 @@ describe('sets', () => {
   it('keeps card ids unique across sets and numbers each set from 1', () => {
     expect(new Set(cards.map((c) => c.id)).size).toBe(cards.length);
     for (const set of sets) expect(cards.filter((c) => c.setId === set.id).map((c) => c.number)).toEqual(Array.from({ length: set.cards }, (_, i) => i + 1));
+  });
+});
+
+describe('set completion', () => {
+  const all = Object.fromEntries(cards.map((c) => [c.id, 1]));
+  it('is complete only when every card in the set is owned', () => {
+    expect(setComplete(latestSetId, all)).toBe(true);
+    const { [cards[0].id]: _, ...missingOne } = all;
+    expect(setComplete(latestSetId, missingOne)).toBe(false);
+  });
+  it('credits the pack only when it held a new card from the set', () => {
+    const last = cards[cards.length - 1].id;
+    const slot = (isNew: boolean) => ({ id: last, result: { before: isNew ? 0 : 1, after: isNew ? 1 : 2, isNew, treatmentUnlocked: null } });
+    expect(setsCompletedByPack([slot(true)], all).map((s) => s.id)).toEqual([latestSetId]);
+    expect(setsCompletedByPack([slot(false)], all)).toEqual([]);
   });
 });

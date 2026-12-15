@@ -1,4 +1,4 @@
-import { latestSetId, setInfo, splitName } from './cards';
+import { latestSetId, setComplete, setInfo, splitName } from './cards';
 import { collection } from './collection';
 import { $, $$, $maybe, progress } from './dom';
 import { storiesScreen, storyScreen } from './story-view';
@@ -17,7 +17,7 @@ function home(): void {
   $('.home .edition-label span').textContent = `VOL. ${latest.volume}`;
   const [head, last] = splitName(latest.name);
   $('.home h1').innerHTML = `${head} <em>${last}</em>`;
-  $('#home-pack-display').innerHTML = wrapperHTML(latestSetId);
+  $('#home-pack-display').innerHTML = wrapperHTML(latestSetId, setComplete(latestSetId, store.save.owned));
   const open = $('#open-pack');
   if (freePackReady(store.save)) {
     open.textContent = 'Open free pack';
