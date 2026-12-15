@@ -1,4 +1,5 @@
-import { getCard, PACK_SIZE, setComplete, sets } from './cards';
+import { getCard, ownsEverything, PACK_SIZE, setComplete, sets } from './cards';
+import { QUEST_REWARD, questFor, questState } from './quests';
 import { $, $$, $maybe, progress } from './dom';
 import { activeSpecial, CURRENCY, formatWait, FREE_PACK_HOURS, freePackReadyAt, nextSpecialAt, premiumPack, standardPack, type PackDef } from './economy';
 import { startPack, wrapperHTML } from './pack';
@@ -34,6 +35,18 @@ function specialOfferHTML(now: number): string {
     + `<h2>${esc(offer.def.name)}</h2><p>${esc(offer.def.blurb)}</p>${priceButton(offer.def, 'Buy pack')}</article>`;
 }
 
+function questOfferHTML(now: number): string {
+  const state = questState(store.save, now);
+  const quest = questFor(state.day, ownsEverything(store.save.owned));
+  const pct = Math.min(100, (state.progress / quest.goal) * 100);
+  return `<article class="offer quest-offer${state.claimed ? ' is-done' : ''}"><span class="edition-label">DAILY QUEST · +${QUEST_REWARD} ${CURRENCY.toUpperCase()}</span>`
+    + `<h2>${esc(quest.label)}</h2>`
+    + (state.claimed
+      ? `<p>Done for today. A new quest arrives at midnight.</p>`
+      : `<div class="quest-progress"><div class="progress-track" role="progressbar" aria-label="Quest progress" aria-valuemin="0" aria-valuemax="${quest.goal}" aria-valuenow="${state.progress}"><div style="width:${pct}%"></div></div><span class="quest-count">${state.progress} / ${quest.goal}</span></div>`)
+    + `</article>`;
+}
+
 function historyHTML(): string {
   const list = store.save.history;
   if (!list.length) return '';
@@ -62,7 +75,7 @@ export function packsScreen(): void {
     + `<div class="buy-row">${priceButton(standardPack(set.id), 'Standard pack')}${priceButton(premiumPack(set.id), 'Premium pack', 'secondary')}</div></div></article>`).join('');
   $('#main').innerHTML = `<section class="sets-screen shop"><div class="sets-heading"><span class="edition-label">MYTHOS</span><h1>Packs</h1>`
     + `<p class="intro">You have <strong class="wallet-inline">${store.save.wallet} ${CURRENCY}</strong>. Duplicates and milestones earn more.</p></div>`
-    + `<div class="offer-row">${freeOfferHTML(now)}${specialOfferHTML(now)}</div><div class="set-grid">${panels}</div>${historyHTML()}</section>`;
+    + `<div class="offer-row">${freeOfferHTML(now)}${specialOfferHTML(now)}</div>${questOfferHTML(now)}<div class="set-grid">${panels}</div>${historyHTML()}</section>`;
   $maybe('#take-free')?.addEventListener('click', () => startPack({ free: true }));
   $$('.buy').forEach((b) => (b.onclick = () => {
     const def = defFor(b.dataset.pack!, b.dataset.set!);

@@ -10,6 +10,7 @@ Static card-collector game: TypeScript + Vite, no backend, save in localStorage 
 - `src/data/olympus.ts`: cards (each has `rarity`). `src/cards.ts` `setDefs` is the set registry: add a set by importing its data and appending an entry (ids unique across sets). `cards`, `sets`, `setSize`, `setName` derive from it. Card backs read name, volume and ink colour from the entry, and carry a `set-<id>` class for set-specific CSS. `makePack(random, setId)` draws from one set (default: the `latest` one); pack size is global (every set is the same size). `weights` and stories are still global, not per set.
 - `src/cards.ts` `weights`: pack odds, must sum to 100. If changed, update the roll-band cases in `src/cards.test.ts`. The odds dialog (`src/main.ts`) is generated from `weights`.
 - `src/data/stories/*.ts` + `src/stories.ts` (`stories` array): story data and logic. `src/story-view.ts`: UI. Types in `src/types.ts`.
+- `src/quests.ts` (daily quest, local-midnight rollover, `QUEST_REWARD`), `src/history.ts` (last 20 finished packs, recorded on the final reveal), `src/showcase.ts` (up to 5 pinned cards on Home). Each has a `clean*` validator called from `cleanSave`; a new save field needs one too, plus the empty-save case in `src/cards.test.ts`.
 - `src/style.css`, `index.html`: minified onto very long lines. Grep, read around the line, and append new rules at the end rather than rewriting.
 
 ## Adding a story

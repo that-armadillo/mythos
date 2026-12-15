@@ -731,3 +731,12 @@ footer{margin-top:20px}
 .history-new{color:var(--gold);margin-right:5px}
 @media(max-width:650px){.pack-history li{grid-template-columns:1fr;gap:8px}.pack-history h2{font-size:26px}}
 .history-card.odds-rare{color:#8eb8dd}.history-card.odds-epic{color:#c49ae0}.history-card.odds-legendary{color:var(--gold);border-color:#716348}
+/* Daily quest */
+.quest-offer{margin-top:24px}
+.quest-offer .quest-progress{display:flex;align-items:center;gap:14px;width:100%;max-width:420px}
+.quest-offer .progress-track{flex:1}
+.quest-offer .quest-count{font:600 13px var(--sans);color:var(--gold);white-space:nowrap}
+.quest-offer.is-done h2{color:var(--muted)}
+.home-quest{margin-top:6px;font-size:13px;color:var(--muted)}
+.home-quest strong{color:var(--text);font-weight:500}
+.home-quest .quest-count{color:var(--gold)}
