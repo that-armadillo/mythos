@@ -702,7 +702,6 @@ footer{margin-top:20px}
 .pack-display.is-complete .wrapper-face{position:relative;overflow:hidden}
 .pack-display.is-complete .wrapper-face:after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#f3dfa82e 50%,transparent 65%);transform:translateX(-110%);animation:foil-sheen 5s ease-in-out infinite;pointer-events:none}
 @keyframes foil-sheen{0%,40%{transform:translateX(-110%)}80%,100%{transform:translateX(110%)}}
-.pack-display>.complete-ribbon{position:absolute;z-index:3;left:50%;bottom:-11px;transform:translateX(-50%);font:600 10px var(--sans);letter-spacing:2px;color:#17140c;background:linear-gradient(90deg,#b8954f,#e9d4a0,#b8954f);padding:4px 12px;border-radius:2px;box-shadow:0 3px 10px #0007;white-space:nowrap}
 .complete-badge{margin-left:8px;font:600 11px var(--sans);letter-spacing:1px;color:var(--gold);border:1px solid #716348;border-radius:3px;padding:2px 7px;vertical-align:2px}
 .set-complete-banner{border-color:#d1ad6a;background:linear-gradient(90deg,#cbaa6514,#cbaa652a,#cbaa6514)}
 .set-complete-banner span:last-child{color:var(--muted);font-size:14px}
@@ -737,6 +736,8 @@ footer{margin-top:20px}
 .quest-offer .progress-track{flex:1}
 .quest-offer .quest-count{font:600 13px var(--sans);color:var(--gold);white-space:nowrap}
 .quest-offer.is-done h2{color:var(--muted)}
-.home-quest{margin-top:6px;font-size:13px;color:var(--muted)}
+.home-quest{margin-top:16px;font-size:13px;color:var(--muted)}
 .home-quest strong{color:var(--text);font-weight:500}
 .home-quest .quest-count{color:var(--gold)}
+.pack-display.is-complete{border-color:#e2c68f;background:linear-gradient(90deg,#e6cb8b 0,#c9a55c 4px,#0000 4px calc(100% - 4px),#c9a55c calc(100% - 4px),#e6cb8b 100%),linear-gradient(90deg,#0e211b 0%,#77806c 2%,#324b3e 5%,#476151 8%,#233c30 13%,#1b3429 44%,#405747 73%,#1b3226 90%,#607560 97%,#14271e 100%)}
+.pack-display.is-complete .wrapper-edition{color:#e6cb8b}

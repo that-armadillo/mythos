@@ -50,6 +50,18 @@ describe('daily quest', () => {
     expect(save.quest).toEqual(started);
   });
 
+  it('swaps an unfinished "discover" quest once the collection is complete', () => {
+    const day = Array.from({ length: 28 }, (_, i) => dayKey(at(2026, 2, i + 1))).find((d) => questFor(d, false).id === 'new')!;
+    const [y, m, d] = day.split('-').map(Number);
+    const now = at(y, m, d);
+    const save = cleanSave(null);
+    advanceQuest(save, [], false, now);
+    expect(save.quest.id).toBe('new');
+    const swapped = questState(save, true, now);
+    expect(swapped.id).not.toBe('new');
+    expect(swapped.day).toBe(day);
+  });
+
   it('cleans junk saved state', () => {
     const none = { day: '', id: '', progress: 0, claimed: false };
     expect(cleanQuest(null)).toEqual(none);

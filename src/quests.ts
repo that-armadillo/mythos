@@ -43,7 +43,9 @@ export const questById = (id: string) => QUESTS.find((q) => q.id === id)!;
 /** Today's saved quest state. A new day picks its quest once, so it can't change mid-day (e.g. when the collection completes). */
 export function questState(save: Save, allOwned: boolean, now = Date.now()): Save['quest'] {
   const day = dayKey(now);
-  return save.quest.day === day ? save.quest : { day, id: questFor(day, allOwned).id, progress: 0, claimed: false };
+  // A quest stays fixed all day, except "discover" once nothing is left to discover: it can never finish, so swap it.
+  const stuck = save.quest.id === 'new' && !save.quest.claimed && allOwned;
+  return save.quest.day === day && !stuck ? save.quest : { day, id: questFor(day, allOwned).id, progress: 0, claimed: false };
 }
 
 /** Count freshly revealed cards toward today's quest. Pays and returns the reward the moment it is met, else 0. */

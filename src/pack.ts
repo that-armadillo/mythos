@@ -38,7 +38,7 @@ const packSetName = () => setName(packSetId());
 
 /** `shiny` marks a completed set; only Home and Packs pass it, so the tear animation keeps the plain foil. */
 export function wrapperHTML(setId = packSetId(), shiny = false): string {
-  return `<div class="pack-display${shiny ? ' is-complete' : ''}" role="img" aria-label="Sealed ${setName(setId)} booster pack${shiny ? ', set complete' : ''}">${shiny ? '<span class="complete-ribbon" aria-hidden="true">COMPLETE</span>' : ''}<div class="wrapper-face"><span class="wrapper-brand">MYTHOS</span><div class="seal">${seal.replace('0 0 100 105', '12 0 84 101')}</div><h2>${splitName(setInfo(setId).name).join(' <br>').toUpperCase()}</h2><div class="pack-rule"></div><span class="wrapper-edition">VOL. ${setInfo(setId).volume}</span></div><span class="wrapper-notch" aria-hidden="true"></span></div>`;
+  return `<div class="pack-display${shiny ? ' is-complete' : ''}" role="img" aria-label="Sealed ${setName(setId)} booster pack${shiny ? ', set complete' : ''}"><div class="wrapper-face"><span class="wrapper-brand">MYTHOS</span><div class="seal">${seal.replace('0 0 100 105', '12 0 84 101')}</div><h2>${splitName(setInfo(setId).name).join(' <br>').toUpperCase()}</h2><div class="pack-rule"></div><span class="wrapper-edition">VOL. ${setInfo(setId).volume}${shiny ? ' · COMPLETE' : ''}</span></div><span class="wrapper-notch" aria-hidden="true"></span></div>`;
 }
 
 // ---- Opening animation ----
