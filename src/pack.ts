@@ -491,7 +491,7 @@ function sparkleHTML(): string {
 function pullInfoHTML(p: PackSlot): string {
   const r = p.result;
   if (!r) return '';
-  const next = nextTreatment(r.after);
+  const next = nextTreatment(r.after, getCard(p.id).rarity);
   const rarity = getCard(p.id).rarity;
   const tag = `<span class="rarity-tag rarity-tag-${rarity.toLowerCase()}">${rarity.toUpperCase()}</span>`;
   const badge = r.treatmentUnlocked

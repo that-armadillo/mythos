@@ -53,7 +53,7 @@ Add an entry to `src/data/olympus.ts`. Category, rarity, symbol and palette are 
 
 ## Design notes
 
-Treatment is separate from immutable rarity: Standard at 1 copy, Adorned at 15, Gilded at 30, Divine at 50. Cards show rarity icons without written rarity or Treatment labels; detail views explain both. Pack faces keep the Standard treatment, and the collection displays the earned treatment.
+Treatment is separate from immutable rarity: Standard at 1 copy, then Adorned, Gilded and Divine at copy counts that depend on rarity (Common 15 / 30 / 50 down to Legendary 3 / 6 / 10; see `TREATMENT_COPIES`). Cards show rarity icons without written rarity or Treatment labels; detail views explain both. Pack faces keep the Standard treatment, and the collection displays the earned treatment.
 
 Progress uses the existing browser localStorage key pantheon.collection.v1. The version 2 schema keeps owned copy counts and a resumable five-card pack. Legacy version 1 counts are preserved, earned treatments are derived using the new thresholds, and old pack results are normalized to current treatment unlocks.
 

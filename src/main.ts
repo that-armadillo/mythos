@@ -1,9 +1,9 @@
 import { registerAgentTools } from './agent-tools';
-import { cleanSave, PACK_SIZE_WORD, weights } from './cards';
+import { cleanSave, PACK_SIZE_WORD, TREATMENT_COPIES, weights } from './cards';
 import { resetCollectionView } from './collection';
 import { closeDialogsOnBackdrop, showDialog } from './dialogs';
 import { $, toast } from './dom';
-import { CURRENCY, DUPLICATE_VALUE, FREE_PACK_HOURS, premiumPack, SPECIAL_PRICE, standardPack } from './economy';
+import { CARD_PRICE, CURRENCY, DUPLICATE_VALUE, FREE_PACK_HOURS, premiumPack, SPECIAL_PRICE, standardPack } from './economy';
 import { autoRevealing, cancelPackActivity, compactPack, opening, packScreen } from './pack';
 import { collectMilestones } from './rewards';
 import { navigate } from './router';
@@ -62,7 +62,7 @@ function openSettings(): void {
 function openOdds(): void {
   if (packFocused()) return;
   const odds = Object.entries(weights).map(([r, w]) => `<div><span class="odds-${r.toLowerCase()}">${r}</span><strong>${w}%</strong></div>`).join('');
-  showDialog($<HTMLDialogElement>('#settings-dialog'), `<h2>Pull probabilities</h2><p>Each of the ${PACK_SIZE_WORD.toLowerCase()} cards is drawn independently. Cards within a rarity are equally likely, and a pack may contain duplicates.</p><div class="odds-list">${odds}</div><p>Packs cost ${CURRENCY}: standard ${standardPack().price}, premium ${premiumPack().price} (one card guaranteed Epic or better), themed limited packs ${SPECIAL_PRICE}. A free standard pack arrives every ${FREE_PACK_HOURS} hours. A card you already own pays ${Object.entries(DUPLICATE_VALUE).map(([r, v]) => `${v} for ${r}`).join(', ')}. Themed packs and the premium guarantee draw from the same odds, scaled to the rarities available.</p><p class="fine-print">Rarity stays the same. Duplicates automatically unlock Adorned at 15 copies, Gilded at 30, and Divine at 50. Treatments are cosmetic.</p>`);
+  showDialog($<HTMLDialogElement>('#settings-dialog'), `<h2>Pull probabilities</h2><p>Each of the ${PACK_SIZE_WORD.toLowerCase()} cards is drawn independently. Cards within a rarity are equally likely, and a pack may contain duplicates.</p><div class="odds-list">${odds}</div><p>Packs cost ${CURRENCY}: standard ${standardPack().price}, premium ${premiumPack().price} (one card guaranteed Epic or better), themed limited packs ${SPECIAL_PRICE}. A free standard pack arrives every ${FREE_PACK_HOURS} hours. A card you already own pays ${Object.entries(DUPLICATE_VALUE).map(([r, v]) => `${v} for ${r}`).join(', ')}. A card you are missing can be bought from its page in the collection: ${Object.entries(CARD_PRICE).map(([r, v]) => `${v} for ${r}`).join(', ')}. Themed packs and the premium guarantee draw from the same odds, scaled to the rarities available.</p><p class="fine-print">Rarity stays the same. Duplicates automatically unlock the Adorned, Gilded and Divine treatments. Copies needed: ${Object.entries(TREATMENT_COPIES).map(([r, [, ...n]]) => `${r} ${n.join(' / ')}`).join(', ')}. Treatments are cosmetic.</p>`);
 }
 
 $('#settings').onclick = openSettings;

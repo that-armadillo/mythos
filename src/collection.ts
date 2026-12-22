@@ -1,7 +1,9 @@
-import { cards, getCard, latestSetId, nextTreatment, sets, setInfo, setName, setSize, treatment, treatments } from './cards';
+import { cards, getCard, latestSetId, nextTreatment, sets, setInfo, setName, setSize, treatment, treatmentsFor } from './cards';
 import { cardHTML } from './card-view';
 import { showDialog } from './dialogs';
-import { storiesAwaiting, storiesForCard } from './stories';
+import { buyCard, CARD_PRICE, CURRENCY } from './economy';
+import { collectMilestones } from './rewards';
+import { isUnlocked, storiesAwaiting, storiesForCard } from './stories';
 import { $, $$, progress, toast } from './dom';
 import { CATEGORY_FILTERS, selectCards, SORTS, STATUSES } from './collection-filter';
 import type { CategoryFilter, Sort, Status } from './collection-filter';
@@ -48,9 +50,9 @@ export function resetCollectionView(): void {
 }
 
 /** Copies owned; sorted by next treatment, progress toward it instead. */
-function copiesText(count: number): string {
+function copiesText(count: number, rarity: Card['rarity']): string {
   if (!count) return '—';
-  const next = sort === 'treatment' ? nextTreatment(count) : null;
+  const next = sort === 'treatment' ? nextTreatment(count, rarity) : null;
   return next ? `${count} / ${next.copies}` : `×${count}`;
 }
 
@@ -58,11 +60,11 @@ function collectionItemHTML(c: Card): string {
   const count = store.save.owned[c.id] || 0;
   const awaiting = storiesAwaiting(c.id, store.save.owned).map((s) => s.title);
   const needed = awaiting.length ? `, needed to unlock ${awaiting.join(' and ')}` : '';
-  const label = `${c.name}, ${count} copies, ${c.rarity}, ${count ? treatment(count) : 'undiscovered'} treatment${needed}`;
+  const label = `${c.name}, ${count} copies, ${c.rarity}, ${count ? treatment(count, c.rarity) : 'undiscovered'} treatment${needed}`;
   return `<button class="collection-item card-button ${!count ? 'is-undiscovered' : ''}" data-detail="${c.id}" aria-label="${label}">`
     + (awaiting.length ? `<span class="story-pip" title="Needed for ${awaiting.join(', ')}" aria-hidden="true">✦ STORY</span>` : '')
     + cardHTML(c, count, { hidden: !count })
-    + `<div class="collection-card-meta"><span>${c.name}</span><span>${copiesText(count)}</span></div></button>`;
+    + `<div class="collection-card-meta"><span>${c.name}</span><span>${copiesText(count, c.rarity)}</span></div></button>`;
 }
 
 function emptyHTML(): string {
@@ -139,13 +141,53 @@ export function collection(): void {
   }
 }
 
+/** Buy button for a card the player is missing. It asks once more before spending. */
+function bindBuy(c: Card): void {
+  const box = $('#buy-card');
+  const price = CARD_PRICE[c.rarity];
+  const ask = () => {
+    box.innerHTML = `<button class="primary buy${store.save.wallet < price ? ' short' : ''}" id="buy-start" aria-label="Buy this card, ${price} ${CURRENCY}">Buy this card<span class="price">${price}</span></button>`;
+    $('#buy-start').onclick = () => {
+      const short = price - store.save.wallet;
+      if (short > 0) return toast(`You need ${short} more ${CURRENCY} for ${c.name}.`);
+      box.innerHTML = `<p>Spend ${price} of your ${store.save.wallet} ${CURRENCY} on ${c.name}?</p><div class="dialog-actions"><button class="secondary" id="buy-cancel">Not now</button><button class="primary" id="buy-confirm">Buy card</button></div>`;
+      $('#buy-cancel').onclick = () => {
+        ask();
+        $('#buy-start').focus();
+      };
+      $('#buy-confirm').onclick = () => buy(c);
+      $('#buy-cancel').focus();
+      box.scrollIntoView({ block: 'nearest' });
+    };
+  };
+  ask();
+}
+
+function buy(c: Card): void {
+  const awaiting = storiesAwaiting(c.id, store.save.owned);
+  if (!buyCard(store.save, c.id)) return toast('That card could not be bought.');
+  persist();
+  const unlocked = awaiting.filter((s) => isUnlocked(s, store.save.owned)).map((s) => s.title);
+  if (!collectMilestones()) toast(`${c.name} joins your collection.`);
+  // Redraw behind the dialog, but keep stepping through the same cards even if a filter now hides this one.
+  const order = shownIds;
+  collection();
+  shownIds = order;
+  detail(c.id);
+  if (unlocked.length) $('.detail-badges').insertAdjacentHTML('afterend', `<p class="buy-note" role="status">Story unlocked: <a href="#stories">${unlocked.join(', ')}</a></p>`);
+  // On phones the button sits below the art, so go back up to show the revealed card.
+  $('#detail').scrollTop = 0;
+  $('#pin-toggle').focus({ preventScroll: true });
+}
+
 function detail(id: string): void {
   if (location.hash !== '#collection') return;
   const c = getCard(id);
   const count = store.save.owned[id] || 0;
-  const next = nextTreatment(count);
-  const progressPercent = Math.min(100, (count / (next?.copies || treatments.at(-1)!.copies)) * 100);
-  const steps = treatments.map((t) => `<span class="${count >= t.copies ? 'unlocked' : ''}">${t.name}<small>${t.copies} ${t.copies === 1 ? 'copy' : 'copies'}</small></span>`).join('');
+  const next = nextTreatment(count, c.rarity);
+  const ladder = treatmentsFor(c.rarity);
+  const progressPercent = Math.min(100, (count / (next?.copies || ladder.at(-1)!.copies)) * 100);
+  const steps = ladder.map((t) => `<span class="${count >= t.copies ? 'unlocked' : ''}">${t.name}<small>${t.copies} ${t.copies === 1 ? 'copy' : 'copies'}</small></span>`).join('');
   const dialog = $<HTMLDialogElement>('#detail');
   const at = shownIds.indexOf(id);
   const canStep = at >= 0 && shownIds.length > 1;
@@ -161,14 +203,14 @@ function detail(id: string): void {
     + `<h3>${c.subtitle}</h3><p class="mythology">${c.description}</p>`
     + `<div class="associations"><span>SYMBOLS & ASSOCIATIONS</span><p>${c.associations}</p></div>`
     + `<div class="treatment-detail">`
-    + `<div><span>Treatment</span><strong>${count ? treatment(count) : 'Undiscovered'}</strong></div>`
+    + `<div><span>Treatment</span><strong>${count ? treatment(count, c.rarity) : 'Undiscovered'}</strong></div>`
     + `<div><span>Copies owned</span><strong>${count}</strong></div>`
     + `<div class="progress-track"><div style="width:${progressPercent}%"></div></div>`
     + `<p>${next ? `Progress to ${next.name}: ${count} / ${next.copies}` : 'Divine treatment unlocked · Highest treatment'}</p>`
     + (next ? `<p class="next-treatment-description">${next.description}</p>` : '')
     + `<div class="treatment-steps">${steps}</div>`
     + `</div>`
-    + (count ? `<button class="secondary pin-toggle" id="pin-toggle"></button>` : '')
+    + (count ? `<button class="secondary pin-toggle" id="pin-toggle"></button>` : `<div class="buy-card" id="buy-card"></div>`)
     + `</div></div>`);
   const step = (by: number) => {
     detail(neighbour(by));
@@ -193,6 +235,7 @@ function detail(id: string): void {
     touch = null;
     if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) step(dx > 0 ? -1 : 1);
   };
+  if (!count) bindBuy(c);
   const pin = document.querySelector<HTMLButtonElement>('#pin-toggle');
   if (!pin) return;
   const sync = () => {

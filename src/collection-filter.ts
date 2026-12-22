@@ -24,9 +24,9 @@ function matchesCategory(c: Card, category: CategoryFilter): boolean {
 }
 
 /** Copies still needed for the next treatment. Fully upgraded cards come after those, undiscovered ones last. */
-function copiesToGo(count: number): number {
+function copiesToGo(count: number, rarity: Rarity): number {
   if (!count) return Infinity;
-  const next = nextTreatment(count);
+  const next = nextTreatment(count, rarity);
   return next ? next.copies - count : Number.MAX_SAFE_INTEGER;
 }
 
@@ -43,7 +43,7 @@ export function selectCards(list: Card[], owned: Record<string, number>, q: Coll
     name: (a, b) => a.name.localeCompare(b.name) || byNumber(a, b),
     rarity: (a, b) => RARITY_RANK[b.rarity] - RARITY_RANK[a.rarity] || byNumber(a, b),
     treatment: (a, b) => {
-      const [x, y] = [copiesToGo(count(a)), copiesToGo(count(b))];
+      const [x, y] = [copiesToGo(count(a), a.rarity), copiesToGo(count(b), b.rarity)];
       return x === y ? byNumber(a, b) : x - y;
     },
     copies: (a, b) => count(b) - count(a) || byNumber(a, b),

@@ -53,27 +53,39 @@ export function getCard(id: string): Card {
 /** Percent chance per card slot; must sum to 100. */
 export const weights: Record<Rarity, number> = { Common: 42, Uncommon: 30, Rare: 17, Epic: 8, Legendary: 3 };
 
-export const treatments: Treatment[] = [
-  { name: 'Standard', copies: 1, description: 'A clean frame with engraved symbols.' },
-  { name: 'Adorned', copies: 15, description: 'Engraved frame lines and Greek key decoration.' },
-  { name: 'Gilded', copies: 30, description: 'A gilded frame with metallic detailing.' },
-  { name: 'Divine', copies: 50, description: 'An elaborate precious-metal frame, radiant engraving and a subtle shimmer.' },
+/** Copies needed for Standard, Adorned, Gilded and Divine. Rarer cards need fewer, so each tier takes a similar number of packs. */
+export const TREATMENT_COPIES: Record<Rarity, [number, number, number, number]> = {
+  Common: [1, 15, 30, 50],
+  Uncommon: [1, 12, 25, 40],
+  Rare: [1, 8, 16, 25],
+  Epic: [1, 5, 10, 15],
+  Legendary: [1, 3, 6, 10],
+};
+
+const treatmentStyles: Omit<Treatment, 'copies'>[] = [
+  { name: 'Standard', description: 'A clean frame with engraved symbols.' },
+  { name: 'Adorned', description: 'Engraved frame lines and Greek key decoration.' },
+  { name: 'Gilded', description: 'A gilded frame with metallic detailing.' },
+  { name: 'Divine', description: 'An elaborate precious-metal frame, radiant engraving and a subtle shimmer.' },
 ];
 
-export function treatment(count: number): TreatmentName {
-  return treatments.findLast((t) => count >= t.copies)?.name ?? 'Standard';
+/** The treatment ladder for a rarity, lowest first. */
+export const treatmentsFor = (rarity: Rarity): Treatment[] => treatmentStyles.map((t, i) => ({ ...t, copies: TREATMENT_COPIES[rarity][i] }));
+
+export function treatment(count: number, rarity: Rarity): TreatmentName {
+  return treatmentsFor(rarity).findLast((t) => count >= t.copies)?.name ?? 'Standard';
 }
 
-export function nextTreatment(count: number): Treatment | null {
-  return treatments.find((t) => count < t.copies) ?? null;
+export function nextTreatment(count: number, rarity: Rarity): Treatment | null {
+  return treatmentsFor(rarity).find((t) => count < t.copies) ?? null;
 }
 
-export function copyResult(before: number, after: number): CopyResult {
+export function copyResult(before: number, after: number, rarity: Rarity): CopyResult {
   return {
     before,
     after,
     isNew: before === 0,
-    treatmentUnlocked: treatment(after) !== treatment(before) ? treatment(after) : null,
+    treatmentUnlocked: treatment(after, rarity) !== treatment(before, rarity) ? treatment(after, rarity) : null,
   };
 }
 
@@ -119,11 +131,11 @@ export function makePack(random = Math.random, setId = latestSetId, { guarantee,
 }
 
 export function addCopy(owned: Record<string, number>, id: string): { owned: Record<string, number>; result: CopyResult } {
-  getCard(id);
+  const { rarity } = getCard(id);
   const before = owned[id] || 0;
   if (!Number.isSafeInteger(before) || before >= Number.MAX_SAFE_INTEGER) throw new Error('Invalid copy count');
   const after = before + 1;
-  return { owned: { ...owned, [id]: after }, result: copyResult(before, after) };
+  return { owned: { ...owned, [id]: after }, result: copyResult(before, after, rarity) };
 }
 
 /** Validates untrusted saved data (localStorage) and migrates older saves. */
@@ -141,7 +153,7 @@ export function cleanSave(raw: unknown): Save {
       const after = p.result?.after;
       return {
         id: p.id as string,
-        result: typeof after === 'number' && Number.isSafeInteger(after) && after > 0 ? copyResult(after - 1, after) : null,
+        result: typeof after === 'number' && Number.isSafeInteger(after) && after > 0 ? copyResult(after - 1, after, getCard(p.id as string).rarity) : null,
       };
     });
   }
