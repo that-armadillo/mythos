@@ -29,5 +29,5 @@ export function cardHTML(c: Card, count = 0, { hidden = false, back = false, sho
     + `<div class="card-title">${c.name}</div>`
     + `<div class="card-subtitle">${c.subtitle}</div>`
     + `<div class="card-bottom" aria-label="${c.rarity} rarity"><span class="rarity-emblem" aria-hidden="true">${rarityMarks[c.rarity]}</span></div>`
-    + `</div>${hidden ? '<span class="unowned-tag">UNDISCOVERED</span>' : ''}</div>`;
+    + `</div>${hidden ? '<span class="unowned-tag">UNDISCOVERED</span>' : ''}${cosmetic === 'Divine' ? '<div class="divine-sheen" aria-hidden="true"><i></i></div>' : ''}</div>`;
 }

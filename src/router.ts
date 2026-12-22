@@ -14,7 +14,20 @@ const homeTemplate = $('#main').innerHTML;
 const latest = setInfo(latestSetId);
 $('footer span').innerHTML = `${latest.name.toUpperCase()} <i>·</i> ${latest.cards} CARDS`;
 
+let homeTick: ReturnType<typeof setInterval> | undefined;
+
+const freePackHint = () => `Next free pack in ${formatWait(freePackReadyAt(store.save) - Date.now())}`;
+
+/** Keep the free-pack countdown current; redraw Home once the pack is ready. */
+function tickHome(): void {
+  const hint = $maybe('.home-hint');
+  if (!hint) return clearInterval(homeTick);
+  if (freePackReady(store.save)) home();
+  else hint.textContent = freePackHint();
+}
+
 function home(): void {
+  clearInterval(homeTick);
   $('#main').innerHTML = homeTemplate;
   $('.home .edition-label span').textContent = `VOL. ${latest.volume}`;
   const [head, last] = splitName(latest.name);
@@ -29,7 +42,8 @@ function home(): void {
     open.onclick = () => {
       location.hash = 'packs';
     };
-    $('.home-actions').insertAdjacentHTML('afterend', `<p class="home-hint">Next free pack in ${formatWait(freePackReadyAt(store.save) - Date.now())}</p>`);
+    $('.home-actions').insertAdjacentHTML('afterend', `<p class="home-hint">${freePackHint()}</p>`);
+    homeTick = setInterval(tickHome, 15_000);
   }
   const quest = questState(store.save, ownsEverything(store.save.owned));
   const today = questById(quest.id);
@@ -46,6 +60,7 @@ function home(): void {
 
 /** Render the screen for the current URL hash. An unfinished pack always takes over. */
 export function navigate(): void {
+  $$<HTMLDialogElement>('dialog[open]').forEach((d) => d.close());
   snapshotPackLayout();
   cancelPackCompletion();
   let view = location.hash.slice(1) || 'home';

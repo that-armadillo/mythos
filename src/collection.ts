@@ -17,17 +17,12 @@ let status: Status = 'all';
 let search = '';
 let sort: Sort = 'number';
 let collectionSet = latestSetId;
-// Re-rendering replaces the select, so focus is restored only for keyboard users; after a mouse pick it would leave the control highlighted.
-let keyboardUsed = false;
+// Selects keep focus after a mouse pick, so the stylesheet only highlights them for keyboard users.
 const setKeyboardUsed = (v: boolean): void => {
-  keyboardUsed = v;
   document.body.classList.toggle('using-keyboard', v);
 };
 document.addEventListener('keydown', () => setKeyboardUsed(true), true);
 document.addEventListener('pointerdown', () => setKeyboardUsed(false), true);
-const refocus = (sel: string): void => {
-  if (keyboardUsed) $(sel).focus({ preventScroll: true });
-};
 
 let pendingDetail: string | null = null;
 
@@ -65,13 +60,19 @@ function emptyHTML(): string {
   return '<div class="empty"><h2>No discoveries here yet.</h2><p>Open a pack to begin filling your collection.</p></div>';
 }
 
+/** Redraw only the cards, so the search box and filters keep their focus and text. */
+function renderResults(): void {
+  const setCards = cards.filter((c) => c.setId === collectionSet);
+  const visible = selectCards(setCards, store.save.owned, { category: filter, status, query: search, sort });
+  $('#collection-results').innerHTML = `<div class="collection-grid">${visible.map(collectionItemHTML).join('')}</div>${visible.length ? '' : emptyHTML()}`;
+}
+
 export function collection(): void {
   const owned = store.save.owned;
   const setCards = cards.filter((c) => c.setId === collectionSet);
   const discovered = setCards.filter((c) => owned[c.id]).length;
   const total = setCards.length;
   const copies = setCards.reduce((sum, c) => sum + (owned[c.id] || 0), 0);
-  const visible = selectCards(setCards, owned, { category: filter, status, query: search, sort });
   const setOptions = sets.map((set) => `<option value="${set.id}" ${set.id === collectionSet ? 'selected' : ''}>${set.name}</option>`).join('');
   const filterButtons = CATEGORY_FILTERS.map((f) => `<button aria-pressed="${f === filter}" data-filter="${f}" class="${f === filter ? 'selected' : ''}">${f}</button>`).join('');
 
@@ -79,12 +80,12 @@ export function collection(): void {
     + `<div class="collection-heading"><h1>Your Collection</h1><div class="set-select"><label for="collection-set">Set</label><select id="collection-set">${setOptions}</select></div></div>`
     + `<div class="collection-stats"><strong>${discovered} of ${total} discovered${total && discovered === total ? ' <span class="complete-badge">✦ Complete</span>' : ''}</strong><div class="progress-track"><div style="width:${total ? (discovered / total) * 100 : 0}%"></div></div><span>${copies} total copies</span></div>`
     + `<div class="filter-row"><div class="filters" role="group" aria-label="Card categories">${filterButtons}</div></div>`
-    + `<div class="filter-row collection-tools"><input type="search" id="collection-search" placeholder="Search cards" aria-label="Search cards by name" value="${search.replace(/"/g, '&quot;')}">`
+    + `<div class="filter-row collection-tools"><input type="search" id="collection-search" placeholder="Search cards" aria-label="Search cards by name">`
     + `<div class="tool-field"><span aria-hidden="true">Show</span><select id="collection-status" aria-label="Show">${STATUSES.map((v) => `<option value="${v}" ${v === status ? 'selected' : ''}>${STATUS_LABELS[v]}</option>`).join('')}</select></div>`
     + `<div class="tool-field"><span aria-hidden="true">Sort</span><select id="collection-sort" aria-label="Sort by">${SORTS.map((v) => `<option value="${v}" ${v === sort ? 'selected' : ''}>${SORT_LABELS[v]}</option>`).join('')}</select></div></div>`
-    + `<div class="collection-grid">${visible.map(collectionItemHTML).join('')}</div>`
-    + (visible.length ? '' : emptyHTML())
+    + `<div id="collection-results"></div>`
     + `</section>`;
+  renderResults();
 
   $<HTMLSelectElement>('#collection-set').onchange = (e) => {
     const value = (e.target as HTMLSelectElement).value;
@@ -95,27 +96,30 @@ export function collection(): void {
   };
   $$('[data-filter]').forEach((b) => (b.onclick = () => {
     filter = b.dataset.filter as CategoryFilter;
-    collection();
-    $(`[data-filter="${filter}"]`).focus({ preventScroll: true });
+    $$('[data-filter]').forEach((other) => {
+      other.classList.toggle('selected', other === b);
+      other.setAttribute('aria-pressed', String(other === b));
+    });
+    renderResults();
   }));
   $<HTMLSelectElement>('#collection-status').onchange = (e) => {
     status = (e.target as HTMLSelectElement).value as Status;
-    collection();
-    refocus('#collection-status');
+    renderResults();
   };
   $<HTMLSelectElement>('#collection-sort').onchange = (e) => {
     sort = (e.target as HTMLSelectElement).value as Sort;
-    collection();
-    refocus('#collection-sort');
+    renderResults();
   };
-  $<HTMLInputElement>('#collection-search').oninput = (e) => {
-    search = (e.target as HTMLInputElement).value;
-    collection();
-    const box = $<HTMLInputElement>('#collection-search');
-    box.focus({ preventScroll: true });
-    box.setSelectionRange(search.length, search.length);
+  const searchBox = $<HTMLInputElement>('#collection-search');
+  searchBox.value = search;
+  searchBox.oninput = () => {
+    search = searchBox.value;
+    renderResults();
   };
-  $$('[data-detail]').forEach((b) => (b.onclick = () => detail(b.dataset.detail!)));
+  $('#collection-results').onclick = (e) => {
+    const item = (e.target as Element).closest<HTMLElement>('[data-detail]');
+    if (item) detail(item.dataset.detail!);
+  };
   progress();
   if (pendingDetail) {
     const id = pendingDetail;

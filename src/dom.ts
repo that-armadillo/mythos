@@ -21,8 +21,10 @@ export function toast(text: string): void {
   clearTimeout(toastTimer);
   const el = $('#toast');
   el.textContent = text;
-  el.style.display = 'block';
-  toastTimer = setTimeout(() => (el.style.display = 'none'), 3500);
+  // A popover sits in the top layer, so it shows above an open dialog; reopening moves it to the front.
+  el.hidePopover();
+  el.showPopover();
+  toastTimer = setTimeout(() => el.hidePopover(), 3500);
 }
 
 export function progress(): void {
