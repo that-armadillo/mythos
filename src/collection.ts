@@ -10,7 +10,7 @@ import { SHOWCASE_SIZE, togglePin } from './showcase';
 import type { Card } from './types';
 
 const STATUS_LABELS: Record<Status, string> = { all: 'All cards', owned: 'Owned', missing: 'Missing' };
-const SORT_LABELS: Record<Sort, string> = { number: 'Number', name: 'Name', rarity: 'Rarity', copies: 'Copies owned' };
+const SORT_LABELS: Record<Sort, string> = { number: 'Number', name: 'Name', rarity: 'Rarity', copies: 'Copies owned', treatment: 'Next treatment' };
 
 let filter: CategoryFilter = 'All';
 let status: Status = 'all';
@@ -23,6 +23,9 @@ const setKeyboardUsed = (v: boolean): void => {
 };
 document.addEventListener('keydown', () => setKeyboardUsed(true), true);
 document.addEventListener('pointerdown', () => setKeyboardUsed(false), true);
+
+/** Card ids in the order the grid shows them, for stepping through card detail. */
+let shownIds: string[] = [];
 
 let pendingDetail: string | null = null;
 
@@ -44,6 +47,13 @@ export function resetCollectionView(): void {
   sort = 'number';
 }
 
+/** Copies owned; sorted by next treatment, progress toward it instead. */
+function copiesText(count: number): string {
+  if (!count) return '—';
+  const next = sort === 'treatment' ? nextTreatment(count) : null;
+  return next ? `${count} / ${next.copies}` : `×${count}`;
+}
+
 function collectionItemHTML(c: Card): string {
   const count = store.save.owned[c.id] || 0;
   const awaiting = storiesAwaiting(c.id, store.save.owned).map((s) => s.title);
@@ -52,7 +62,7 @@ function collectionItemHTML(c: Card): string {
   return `<button class="collection-item card-button ${!count ? 'is-undiscovered' : ''}" data-detail="${c.id}" aria-label="${label}">`
     + (awaiting.length ? `<span class="story-pip" title="Needed for ${awaiting.join(', ')}" aria-hidden="true">✦ STORY</span>` : '')
     + cardHTML(c, count, { hidden: !count })
-    + `<div class="collection-card-meta"><span>${c.name}</span><span>${count ? `×${count}` : '—'}</span></div></button>`;
+    + `<div class="collection-card-meta"><span>${c.name}</span><span>${copiesText(count)}</span></div></button>`;
 }
 
 function emptyHTML(): string {
@@ -64,6 +74,7 @@ function emptyHTML(): string {
 function renderResults(): void {
   const setCards = cards.filter((c) => c.setId === collectionSet);
   const visible = selectCards(setCards, store.save.owned, { category: filter, status, query: search, sort });
+  shownIds = visible.map((c) => c.id);
   $('#collection-results').innerHTML = `<div class="collection-grid">${visible.map(collectionItemHTML).join('')}</div>${visible.length ? '' : emptyHTML()}`;
 }
 
@@ -135,7 +146,13 @@ function detail(id: string): void {
   const next = nextTreatment(count);
   const progressPercent = Math.min(100, (count / (next?.copies || treatments.at(-1)!.copies)) * 100);
   const steps = treatments.map((t) => `<span class="${count >= t.copies ? 'unlocked' : ''}">${t.name}<small>${t.copies} ${t.copies === 1 ? 'copy' : 'copies'}</small></span>`).join('');
-  showDialog($<HTMLDialogElement>('#detail'), `<div class="detail-layout">`
+  const dialog = $<HTMLDialogElement>('#detail');
+  const at = shownIds.indexOf(id);
+  const canStep = at >= 0 && shownIds.length > 1;
+  const neighbour = (step: number) => shownIds[(at + step + shownIds.length) % shownIds.length];
+  const stepButton = (step: number, name: string, arrow: string) => `<button class="icon-button" data-step="${step}" aria-label="${name} card: ${getCard(neighbour(step)).name}">${arrow}</button>`;
+  showDialog(dialog, (canStep ? `<div class="detail-nav">${stepButton(-1, 'Previous', '‹')}<span>${at + 1} / ${shownIds.length}</span>${stepButton(1, 'Next', '›')}</div>` : '')
+    + `<div class="detail-layout">`
     + `<div class="detail-card">${cardHTML(c, count, { hidden: !count })}</div>`
     + `<div class="detail-content">`
     + `<span class="edition-label">${setName(c.setId).toUpperCase()} · ${String(c.number).padStart(2, '0')} / ${setSize(c.setId)}</span>`
@@ -153,6 +170,29 @@ function detail(id: string): void {
     + `</div>`
     + (count ? `<button class="secondary pin-toggle" id="pin-toggle"></button>` : '')
     + `</div></div>`);
+  const step = (by: number) => {
+    detail(neighbour(by));
+    dialog.scrollTop = 0;
+    dialog.querySelector<HTMLElement>(`[data-step="${by}"]`)?.focus({ preventScroll: true });
+  };
+  $$('[data-step]').forEach((b) => (b.onclick = () => step(Number(b.dataset.step))));
+  dialog.onkeydown = (e) => {
+    if (!canStep || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    e.preventDefault();
+    step(e.key === 'ArrowLeft' ? -1 : 1);
+  };
+  // Swipe sideways on touch; mostly vertical moves stay a scroll.
+  let touch: { x: number; y: number } | null = null;
+  dialog.ontouchstart = (e) => {
+    touch = canStep && e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  };
+  dialog.ontouchend = (e) => {
+    if (!touch) return;
+    const dx = e.changedTouches[0].clientX - touch.x;
+    const dy = e.changedTouches[0].clientY - touch.y;
+    touch = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) step(dx > 0 ? -1 : 1);
+  };
   const pin = document.querySelector<HTMLButtonElement>('#pin-toggle');
   if (!pin) return;
   const sync = () => {

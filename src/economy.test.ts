@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cards, cleanSave, getCard, latestSetId, makePack, pullCard, STARTING_WALLET } from './cards';
-import { activeSpecial, claimMilestones, DUPLICATE_VALUE, freePackReady, LIVE_DAYS, milestones, nextSpecialAt, pay, payDuplicate, premiumPack, SLOT_DAYS, specialPacks, drawPack } from './economy';
+import { activeSpecial, claimMilestones, DUPLICATE_VALUE, freePackReady, LIVE_DAYS, milestoneProgress, milestones, nextSpecialAt, pay, payDuplicate, premiumPack, SLOT_DAYS, specialPacks, drawPack } from './economy';
 import { stories } from './stories';
 
 const DAY = 86_400_000;
@@ -80,6 +80,18 @@ describe('milestones', () => {
     expect(claimMilestones(save).map((m) => m.id)).not.toContain(`category:${latestSetId}:Heroes`);
     save.owned[heroes[0].id] = 1;
     expect(claimMilestones(save).map((m) => m.id)).toContain(`category:${latestSetId}:Heroes`);
+  });
+
+  it('reports progress, closest first and paid ones last', () => {
+    const save = cleanSave({ wallet: 0 });
+    const legendary = cards.filter((c) => c.setId === latestSetId && c.rarity === 'Legendary');
+    legendary.forEach((c) => (save.owned[c.id] = 2));
+    claimMilestones(save);
+    const list = milestoneProgress(save);
+    expect(list).toHaveLength(milestones().length);
+    expect(list.at(-1)).toMatchObject({ id: `tier:${latestSetId}:Legendary`, count: legendary.length, goal: legendary.length, claimed: true });
+    const left = list.filter((m) => !m.claimed).map((m) => m.goal - m.count);
+    expect(left).toEqual([...left].sort((a, b) => a - b));
   });
 
   it('survives a save round trip without paying twice', () => {

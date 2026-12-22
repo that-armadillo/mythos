@@ -29,6 +29,12 @@ describe('selectCards', () => {
     expect(selectCards(cards, owned, { ...base, sort: 'copies' }).slice(0, 2).map((c) => c.id)).toEqual([cards[2].id, cards[0].id]);
   });
 
+  it('sorts by next treatment: fewest copies to go, then fully upgraded, then undiscovered', () => {
+    const counts = { [cards[0].id]: 1, [cards[1].id]: 60, [cards[2].id]: 14, [cards[3].id]: 28 };
+    const out = selectCards(cards, counts, { ...base, sort: 'treatment' }).map((c) => c.id);
+    expect(out.slice(0, 5)).toEqual([cards[2].id, cards[3].id, cards[0].id, cards[1].id, cards[4].id]);
+  });
+
   it('sorts by rarity, rarest first', () => {
     const out = selectCards(cards, owned, { ...base, sort: 'rarity' });
     expect(out[0].rarity).toBe('Legendary');

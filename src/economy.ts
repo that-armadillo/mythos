@@ -151,10 +151,14 @@ export interface Milestone {
   id: string;
   label: string;
   reward: number;
-  done: (save: Save) => boolean;
+  /** How many steps (cards, or 1 for a story) the milestone takes. */
+  goal: number;
+  have: (save: Save) => number;
 }
 
-const ownsAll = (save: Save, group: Card[]) => group.length > 0 && group.every((c) => save.owned[c.id]);
+const cardGoal = (group: Card[]) => ({ goal: group.length, have: (s: Save) => group.filter((c) => s.owned[c.id]).length });
+
+const isMet = (m: Milestone, save: Save) => m.have(save) >= m.goal;
 
 export function milestones(): Milestone[] {
   const out: Milestone[] = [];
@@ -163,25 +167,37 @@ export function milestones(): Milestone[] {
     const inSet = cards.filter((c) => c.setId === setId);
     for (const rarity of Object.keys(TIER_REWARD) as Rarity[]) {
       const group = inSet.filter((c) => c.rarity === rarity);
-      if (group.length) out.push({ id: `tier:${setId}:${rarity}`, label: `All ${rarity} cards in ${setName(setId)}`, reward: TIER_REWARD[rarity], done: (s) => ownsAll(s, group) });
+      if (group.length) out.push({ id: `tier:${setId}:${rarity}`, label: `All ${rarity} cards in ${setName(setId)}`, reward: TIER_REWARD[rarity], ...cardGoal(group) });
     }
     for (const category of [...new Set(inSet.map((c) => c.category))]) {
       const group = inSet.filter((c) => c.category === category);
-      out.push({ id: `category:${setId}:${category}`, label: `All ${category} in ${setName(setId)}`, reward: CATEGORY_REWARD, done: (s) => ownsAll(s, group) });
+      out.push({ id: `category:${setId}:${category}`, label: `All ${category} in ${setName(setId)}`, reward: CATEGORY_REWARD, ...cardGoal(group) });
     }
   }
-  for (const story of stories) out.push({ id: `story:${story.id}`, label: `Finish ${story.title}`, reward: STORY_REWARD, done: (s) => !!s.stories[story.id]?.completed });
+  for (const story of stories) out.push({ id: `story:${story.id}`, label: `Finish ${story.title}`, reward: STORY_REWARD, goal: 1, have: (s) => (s.stories[story.id]?.completed ? 1 : 0) });
   return out;
 }
 
 /** Pays every milestone that is now met and not yet paid. Returns what was paid. */
 export function claimMilestones(save: Save): Milestone[] {
-  const paid = milestones().filter((m) => !save.claims[m.id] && m.done(save));
+  const paid = milestones().filter((m) => !save.claims[m.id] && isMet(m, save));
   for (const m of paid) {
     save.claims[m.id] = true;
     save.wallet += m.reward;
   }
   return paid;
+}
+
+export interface MilestoneProgress extends Milestone {
+  count: number;
+  claimed: boolean;
+}
+
+/** Every milestone with its progress: fewest steps left first, paid ones last. */
+export function milestoneProgress(save: Save): MilestoneProgress[] {
+  return milestones()
+    .map((m) => ({ ...m, count: m.have(save), claimed: !!save.claims[m.id] }))
+    .sort((a, b) => Number(a.claimed) - Number(b.claimed) || (a.goal - a.count) - (b.goal - b.count));
 }
 
 export function formatWait(ms: number): string {
