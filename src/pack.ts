@@ -414,6 +414,8 @@ export function packScreen(): void {
   bindStackControls();
   bindPackActions();
   if (opening && !opening.torn) bindTear();
+  // A finished pack has no controls of its own, so a re-render must queue the recap again.
+  if (!opening) schedulePackSummary([]);
 }
 
 /** Remember where the pack screen's cards and labels are, before the router changes the page layout. */

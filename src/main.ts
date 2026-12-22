@@ -19,7 +19,8 @@ function openSettings(): void {
     const url = URL.createObjectURL(new Blob([exportSave(store.save)], { type: 'application/json' }));
     const a = Object.assign(document.createElement('a'), { href: url, download: `mythos-save-${new Date().toISOString().slice(0, 10)}.json` });
     a.click();
-    URL.revokeObjectURL(url);
+    // Safari can start the download after click() returns, so keep the URL alive for a while.
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
   };
   const fileInput = $<HTMLInputElement>('#import-file');
   $('#import-save').onclick = () => fileInput.click();
@@ -73,6 +74,10 @@ compactPack.addEventListener('change', () => {
 });
 window.addEventListener('hashchange', navigate);
 window.addEventListener('pagehide', cancelPackActivity);
+// Restored from the back/forward cache: pagehide stopped any opening half-way, so draw the screen afresh.
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) navigate();
+});
 window.addEventListener('storage', (e) => {
   if (e.key !== STORAGE_KEY) return;
   try {
