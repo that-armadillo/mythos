@@ -434,6 +434,15 @@ export function summaryScreen(): void {
   const discoveries = newCount ? ` · ${newCount} new ${newCount === 1 ? 'discovery' : 'discoveries'}` : '';
   const earned = pack.reduce((sum, p) => sum + (p.result && !p.result.isNew ? DUPLICATE_VALUE[getCard(p.id).rarity] : 0), 0);
   const earnedHTML = earned ? ` · <span class="summary-earned">+${earned} ${CURRENCY}</span>` : '';
+  // Offer the next pack right here: the free one if it is ready, else a standard one from the same set if affordable.
+  const free = freePackReady(store.save);
+  const next = standardPack(packSetId());
+  const canOpen = free || store.save.wallet >= next.price;
+  const anotherHTML = free
+    ? '<button class="primary" id="another">Open free pack</button>'
+    : canOpen
+      ? `<button class="primary buy" id="another" aria-label="Open another pack, ${next.price} ${CURRENCY}">Open another<span class="price">${next.price}</span></button>`
+      : '<button class="primary" id="another">Back to packs</button>';
   const { cards: from, label: labelFrom, title: titleFrom } = packLayout;
   packLayout = {};
   $('#main').innerHTML = `<section class="pack-summary">`
@@ -441,11 +450,11 @@ export function summaryScreen(): void {
     + `<div class="summary-cards">${pack.map((p, i) => packItem(p, i)).join('')}</div>`
     + setsCompletedByPack(pack, store.save.owned).map((s) => `<div class="story-banner set-complete-banner" role="status"><span class="edition-label">SET COMPLETE</span><strong>${s.name}</strong><span>All ${s.cards} cards discovered</span></div>`).join('')
     + unlockedByPack(pack, store.save.owned).map((s) => `<div class="story-banner" role="status"><span class="edition-label">STORY UNLOCKED</span><strong>${s.title}</strong><a class="secondary" href="#stories">Open Stories</a></div>`).join('')
-    + `<div class="pack-actions"><button class="primary" id="another">Back to packs</button><a class="collection-link" href="#collection">View collection</a></div>`
+    + `<div class="pack-actions">${anotherHTML}<div class="summary-links">${canOpen ? '<a class="collection-link" href="#packs">Back to packs</a>' : ''}<a class="collection-link" href="#collection">View collection</a></div></div>`
     + `</section>`;
   $('#another').onclick = () => {
+    if (canOpen) return void startPack(free ? { free: true } : { def: next });
     location.hash = 'packs';
-    navigate();
   };
   $('.summary-heading h1').focus({ preventScroll: true });
   // wide layout: the heading arrives above the cards, so glide the label and cards down instead of jumping
