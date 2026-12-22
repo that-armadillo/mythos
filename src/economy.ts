@@ -1,4 +1,4 @@
-import { cards, getCard, latestSetId, makePack, setName } from './cards';
+import { addCopy, cards, getCard, latestSetId, makePack, setName } from './cards';
 import { stories } from './stories';
 import type { Card, Category, PackSlot, Rarity, Save } from './types';
 
@@ -15,6 +15,8 @@ export const LIVE_DAYS = 2;
 /** Drachmae paid for a card you already own. */
 export const DUPLICATE_VALUE: Record<Rarity, number> = { Common: 3, Uncommon: 6, Rare: 15, Epic: 40, Legendary: 100 };
 export const TIER_REWARD: Record<Rarity, number> = { Common: 50, Uncommon: 100, Rare: 200, Epic: 300, Legendary: 500 };
+/** Drachmae to buy a card you don't own yet. About what the standard packs to find it would cost for a Legendary, less for the others. */
+export const CARD_PRICE: Record<Rarity, number> = { Common: 200, Uncommon: 300, Rare: 600, Epic: 1000, Legendary: 2000 };
 export const CATEGORY_REWARD = 250;
 export const STORY_REWARD = 150;
 
@@ -143,6 +145,13 @@ export function payDuplicate(save: Save, cardId: string): number {
   const value = DUPLICATE_VALUE[getCard(cardId).rarity];
   save.wallet += value;
   return value;
+}
+
+/** Buys the first copy of a missing card. Returns false, and changes nothing, if it is already owned or the wallet can't cover it. */
+export function buyCard(save: Save, cardId: string): boolean {
+  if (save.owned[cardId] || !pay(save, CARD_PRICE[getCard(cardId).rarity])) return false;
+  save.owned = addCopy(save.owned, cardId).owned;
+  return true;
 }
 
 export const drawPack = (def: PackDef, random = Math.random): PackSlot[] => makePack(random, def.setId, { accepts: def.accepts, guarantee: def.guarantee });

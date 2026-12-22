@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addCopy, cards, cleanSave, copyResult, latestSetId, makePack, nextTreatment, PACK_SIZE, pullCard, setComplete, sets, setsCompletedByPack, STARTING_WALLET, treatment, weights } from './cards';
+import { addCopy, cards, cleanSave, copyResult, latestSetId, makePack, nextTreatment, PACK_SIZE, pullCard, setComplete, sets, setsCompletedByPack, STARTING_WALLET, treatment, TREATMENT_COPIES, weights } from './cards';
 import { cardSymbol } from './symbols';
 import type { Rarity } from './types';
 
@@ -65,33 +65,46 @@ describe('pull odds', () => {
 });
 
 describe('treatments', () => {
-  it('unlocks at 1, 15, 30 and 50 copies', () => {
-    expect([0, 1, 14, 15, 29, 30, 49, 50, 999].map(treatment)).toEqual(
+  it('unlocks at the copies set for each rarity', () => {
+    expect([0, 1, 14, 15, 29, 30, 49, 50, 999].map((n) => treatment(n, 'Common'))).toEqual(
       ['Standard', 'Standard', 'Standard', 'Adorned', 'Adorned', 'Gilded', 'Gilded', 'Divine', 'Divine'],
+    );
+    expect([1, 2, 3, 5, 6, 9, 10].map((n) => treatment(n, 'Legendary'))).toEqual(
+      ['Standard', 'Standard', 'Adorned', 'Adorned', 'Gilded', 'Gilded', 'Divine'],
     );
   });
 
+  it('climbs within a rarity and never asks more of a rarer card', () => {
+    const ladders = Object.values(TREATMENT_COPIES);
+    for (const l of ladders) expect([l[0], l[0] < l[1], l[1] < l[2], l[2] < l[3]]).toEqual([1, true, true, true]);
+    ladders.slice(1).forEach((l, i) => l.forEach((n, tier) => expect(n).toBeLessThanOrEqual(ladders[i][tier])));
+  });
+
   it('reports the next treatment, or null at the top', () => {
-    expect(nextTreatment(0)?.name).toBe('Standard');
-    expect(nextTreatment(14)?.name).toBe('Adorned');
-    expect(nextTreatment(50)).toBeNull();
+    expect(nextTreatment(0, 'Common')?.name).toBe('Standard');
+    expect(nextTreatment(14, 'Common')?.name).toBe('Adorned');
+    expect(nextTreatment(50, 'Common')).toBeNull();
+    expect(nextTreatment(9, 'Legendary')).toMatchObject({ name: 'Divine', copies: 10 });
+    expect(nextTreatment(10, 'Legendary')).toBeNull();
   });
 
   it('flags new cards and treatment unlocks', () => {
-    expect(copyResult(0, 1)).toEqual({ before: 0, after: 1, isNew: true, treatmentUnlocked: null });
-    expect(copyResult(14, 15).treatmentUnlocked).toBe('Adorned');
-    expect(copyResult(15, 16).treatmentUnlocked).toBeNull();
-    expect(copyResult(29, 30).treatmentUnlocked).toBe('Gilded');
-    expect(copyResult(49, 50).treatmentUnlocked).toBe('Divine');
-    expect(copyResult(1, 2).isNew).toBe(false);
+    expect(copyResult(0, 1, 'Common')).toEqual({ before: 0, after: 1, isNew: true, treatmentUnlocked: null });
+    expect(copyResult(14, 15, 'Common').treatmentUnlocked).toBe('Adorned');
+    expect(copyResult(15, 16, 'Common').treatmentUnlocked).toBeNull();
+    expect(copyResult(29, 30, 'Common').treatmentUnlocked).toBe('Gilded');
+    expect(copyResult(49, 50, 'Common').treatmentUnlocked).toBe('Divine');
+    expect(copyResult(2, 3, 'Legendary').treatmentUnlocked).toBe('Adorned');
+    expect(copyResult(1, 2, 'Common').isNew).toBe(false);
   });
 
-  it('unlocks the treatment at exactly the copy that reaches the threshold via addCopy', () => {
-    let owned: Record<string, number> = { [cards[0].id]: 14 };
-    const r = addCopy(owned, cards[0].id);
-    expect(r.result.treatmentUnlocked).toBe('Adorned');
-    owned = r.owned;
-    expect(addCopy(owned, cards[0].id).result.treatmentUnlocked).toBeNull();
+  it("uses the card's own rarity in addCopy", () => {
+    for (const rarity of ['Common', 'Legendary'] as const) {
+      const { id } = cards.find((c) => c.rarity === rarity)!;
+      const at = TREATMENT_COPIES[rarity][1];
+      expect(addCopy({ [id]: at - 1 }, id).result.treatmentUnlocked).toBe('Adorned');
+      expect(addCopy({ [id]: at }, id).result.treatmentUnlocked).toBeNull();
+    }
   });
 });
 
@@ -124,7 +137,7 @@ describe('cleanSave', () => {
 
   it('migrates a version 1 pack and recomputes results from the copy count', () => {
     const pack = [
-      { id: 'zeus', result: { after: 15, isNew: true, treatmentUnlocked: 'Divine' } },
+      { id: 'zeus', result: { after: 3, isNew: true, treatmentUnlocked: 'Divine' } },
       { id: 'hades', result: null },
       { id: 'apollo' },
       { id: 'ares', result: { after: 0 } },
@@ -132,7 +145,7 @@ describe('cleanSave', () => {
     ];
     const save = cleanSave({ version: 1, owned: { zeus: 15 }, pack });
     expect(save.pack?.map((p) => p.id)).toEqual(['zeus', 'hades', 'apollo', 'ares', 'hermes']);
-    expect(save.pack?.[0].result).toEqual({ before: 14, after: 15, isNew: false, treatmentUnlocked: 'Adorned' });
+    expect(save.pack?.[0].result).toEqual({ before: 2, after: 3, isNew: false, treatmentUnlocked: 'Adorned' });
     expect(save.pack?.slice(1, 4).every((p) => p.result === null)).toBe(true);
     expect(save.pack?.[4].result?.isNew).toBe(true);
   });

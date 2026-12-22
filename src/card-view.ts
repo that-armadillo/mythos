@@ -20,7 +20,7 @@ interface CardOptions {
 
 export function cardHTML(c: Card, count = 0, { hidden = false, back = false, showTreatment = true }: CardOptions = {}): string {
   if (back) return cardBack(c);
-  const cosmetic = !hidden && showTreatment ? treatment(count) : 'Standard';
+  const cosmetic = !hidden && showTreatment ? treatment(count, c.rarity) : 'Standard';
   return `<div class="card category-${c.category.toLowerCase()} rarity-${c.rarity.toLowerCase()} treatment-${cosmetic.toLowerCase()} ${hidden ? 'unowned' : ''}">`
     + `<div class="treatment-engraving" aria-hidden="true"></div>`
     + `<div class="card-inner"><div class="card-frame" aria-hidden="true"></div>${cornerMark('left')}${cornerMark('right')}`

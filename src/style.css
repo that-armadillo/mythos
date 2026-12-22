@@ -776,3 +776,11 @@ footer{margin-top:20px}
 .detail-nav .icon-button{width:44px;height:44px;padding:0;font-size:28px;line-height:1}
 .detail-nav .icon-button:hover{color:var(--text)}
 #detail{touch-action:pan-y}
+
+/* Buy a missing card from its detail */
+.buy-card{margin-top:20px}
+.buy-card .buy{width:100%;max-width:260px}
+.buy-card p{font-size:14px;margin:0 0 12px}
+.buy-card .dialog-actions button{height:42px;padding:0 18px;border-radius:4px}
+.buy-note{font-size:14px;color:var(--gold);margin:14px 0 0}
+.buy-note a,.shop .intro a{color:inherit;text-decoration:underline;text-underline-offset:3px}

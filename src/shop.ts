@@ -85,7 +85,7 @@ export function packsScreen(): void {
     + `<div class="set-facts"><span>${set.cards} cards to discover</span><span>${PACK_SIZE} cards per pack</span><span>Premium guarantees an Epic or better</span></div>`
     + `<div class="buy-row">${priceButton(standardPack(set.id), 'Standard pack')}${priceButton(premiumPack(set.id), 'Premium pack', 'secondary')}</div></div></article>`).join('');
   $('#main').innerHTML = `<section class="sets-screen shop"><div class="sets-heading"><span class="edition-label">MYTHOS</span><h1>Packs</h1>`
-    + `<p class="intro">You have <strong class="wallet-inline">${store.save.wallet} ${CURRENCY}</strong>. Duplicates and milestones earn more.</p></div>`
+    + `<p class="intro">You have <strong class="wallet-inline">${store.save.wallet} ${CURRENCY}</strong>. Duplicates and milestones earn more, and cards you are missing can be bought in your <a href="#collection">collection</a>.</p></div>`
     + `<div class="offer-row">${freeOfferHTML(now)}${specialOfferHTML(now)}</div>${questOfferHTML(now)}<div class="set-grid">${panels}</div>${milestonesHTML()}${historyHTML()}</section>`;
   $maybe('#take-free')?.addEventListener('click', () => startPack({ free: true }));
   $$('.buy').forEach((b) => (b.onclick = () => {

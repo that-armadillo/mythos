@@ -37,7 +37,7 @@ const tools: AgentTool[] = [
       total: cards.length,
       cards: cards
         .filter((c) => store.save.owned[c.id])
-        .map((c) => ({ id: c.id, name: c.name, copies: store.save.owned[c.id], treatment: treatment(store.save.owned[c.id]) })),
+        .map((c) => ({ id: c.id, name: c.name, copies: store.save.owned[c.id], treatment: treatment(store.save.owned[c.id], c.rarity) })),
     }),
   },
   {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cards, cleanSave, getCard, latestSetId, makePack, pullCard, STARTING_WALLET } from './cards';
-import { activeSpecial, claimMilestones, DUPLICATE_VALUE, freePackReady, LIVE_DAYS, milestoneProgress, milestones, nextSpecialAt, pay, payDuplicate, premiumPack, SLOT_DAYS, specialPacks, drawPack } from './economy';
+import { activeSpecial, buyCard, CARD_PRICE, claimMilestones, DUPLICATE_VALUE, freePackReady, LIVE_DAYS, milestoneProgress, milestones, nextSpecialAt, pay, payDuplicate, premiumPack, SLOT_DAYS, specialPacks, drawPack } from './economy';
 import { stories } from './stories';
 
 const DAY = 86_400_000;
@@ -100,6 +100,31 @@ describe('milestones', () => {
     claimMilestones(save);
     const again = cleanSave(JSON.parse(JSON.stringify(save)));
     expect(claimMilestones(again)).toEqual([]);
+  });
+});
+
+describe('buying a missing card', () => {
+  const card = cards.find((c) => c.rarity === 'Legendary')!;
+  const price = CARD_PRICE.Legendary;
+
+  it('charges the price and adds one copy', () => {
+    const save = cleanSave({ wallet: price + 5 });
+    expect(buyCard(save, card.id)).toBe(true);
+    expect(save.owned).toEqual({ [card.id]: 1 });
+    expect(save.wallet).toBe(5);
+  });
+
+  it('changes nothing when the wallet is short or the card is owned', () => {
+    const poor = cleanSave({ wallet: price - 1 });
+    expect(buyCard(poor, card.id)).toBe(false);
+    expect([poor.owned, poor.wallet]).toEqual([{}, price - 1]);
+    const has = cleanSave({ wallet: price, owned: { [card.id]: 1 } });
+    expect(buyCard(has, card.id)).toBe(false);
+    expect([has.owned[card.id], has.wallet]).toEqual([1, price]);
+  });
+
+  it('never pays back more than it cost: price stays above the duplicate value', () => {
+    for (const r of Object.keys(CARD_PRICE) as (keyof typeof CARD_PRICE)[]) expect(CARD_PRICE[r]).toBeGreaterThan(DUPLICATE_VALUE[r]);
   });
 });
 

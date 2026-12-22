@@ -30,9 +30,11 @@ describe('selectCards', () => {
   });
 
   it('sorts by next treatment: fewest copies to go, then fully upgraded, then undiscovered', () => {
-    const counts = { [cards[0].id]: 1, [cards[1].id]: 60, [cards[2].id]: 14, [cards[3].id]: 28 };
+    const commons = cards.filter((c) => c.rarity === 'Common');
+    const legendary = cards.find((c) => c.rarity === 'Legendary')!;
+    const counts = { [commons[0].id]: 5, [commons[1].id]: 60, [commons[2].id]: 14, [commons[3].id]: 28, [legendary.id]: 7 };
     const out = selectCards(cards, counts, { ...base, sort: 'treatment' }).map((c) => c.id);
-    expect(out.slice(0, 5)).toEqual([cards[2].id, cards[3].id, cards[0].id, cards[1].id, cards[4].id]);
+    expect(out.slice(0, 5)).toEqual([commons[2].id, commons[3].id, legendary.id, commons[0].id, commons[1].id]);
   });
 
   it('sorts by rarity, rarest first', () => {
