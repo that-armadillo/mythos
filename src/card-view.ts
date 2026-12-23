@@ -12,8 +12,8 @@ function cardBack(c: Card): string {
   return `<div class="card card-back set-${c.setId}" style="--ink:${set.backInk}"><div class="back-inner"><div class="back-art"><span class="back-wordmark">MYTHOS</span></div><div class="back-set">${set.name.toUpperCase()}</div><div class="back-edition">VOL. ${set.volume}</div></div></div>`;
 }
 
-/** Words of nine letters or more would touch the frame, so those names are set a little smaller. */
-const titleHTML = (name: string) => (/\S{9,}/.test(name) ? `<span class="long-name">${name}</span>` : name);
+/** Words of nine letters or more would touch the frame, so those names are set a little smaller. So are names that would wrap to three lines. */
+const titleHTML = (name: string) => (/\S{9,}/.test(name) || name.length > 18 ? `<span class="long-name">${name}</span>` : name);
 
 interface CardOptions {
   hidden?: boolean;
