@@ -39,7 +39,7 @@ export const woodenHorse: Story = {
         'It was smaller than you expected. You walked back across the plain in the moonlight, Diomedes in front with the statue, and you behind him with a drawn sword. He saw the shadow of the blade move, and turned around.',
         'Neither of you has mentioned it since. But you learned something that night. The way to beat this city is to find out what it holds sacred.',
       ],
-      lore: 'The theft was in the Little Iliad, and the seer is Helenus, a son of Priam. The sword in the moonlight is a later story, told by Conon: Odysseus wanted the credit for himself, and Diomedes drove him back to camp with the flat of his blade. Romans claimed that the real statue ended up in Rome.',
+      lore: 'The theft was in the Little Iliad, and the seer is Helenus, a son of Priam. The sword in the moonlight is a later story. In Conon, Odysseus wants to bring the statue back by himself, Diomedes sees the blade glint, and he drives Odysseus along with the flat of his own sword. In other versions it is the shadow he sees. Romans claimed that the real statue ended up in Rome.',
       choices: [{ label: 'Tell them your idea.', next: 'idea' }],
     },
     {
@@ -75,7 +75,7 @@ export const woodenHorse: Story = {
         'The others go up. Menelaus goes, and Diomedes, and a young man named Anticlus, who bangs his knee and swears. You will be last, because you are the one who works the bolt.',
         'You put your foot on the first rung.',
       ],
-      lore: 'Homer makes Odysseus the keeper of the door, the one who opens and shuts the “close-built ambush” (Odyssey 11). Nobody agreed on how many men were inside. Quintus names thirty and says there were more, Apollodorus says fifty, and one summary of the Little Iliad gives three thousand, which is probably a copying mistake.',
+      lore: 'Homer makes Odysseus the keeper of the door, the one who opens and shuts the “close-built ambush” (Odyssey 11). Nobody agreed on how many men were inside. Quintus names thirty and says there were more. Apollodorus says fifty, and adds that the Little Iliad made it three thousand, which is probably a copying mistake.',
       choices: [
         { label: 'Step back, and look at it properly.', next: 'gift' },
         { label: 'Climb in, and shut the hatch.', next: 'dark' },
@@ -228,7 +228,7 @@ export const woodenHorse: Story = {
         'You hear a whole city be happy. They have not had a night like this for ten years, and there are children out there who have never had one at all. Slowly the songs get worse, and then fewer. A door closes. A dog barks at you for some time, and is called in.',
         'Then it is quiet, and somebody is walking around the horse.',
       ],
-      lore: 'The garlands and the drinking are in Virgil and Quintus of Smyrna, and Euripides’ chorus of captive women remembers the dancing (Trojan Women). All of them tell this night from the Trojan side.',
+      lore: 'The flowers on the horse are in Quintus of Smyrna (book 12). In Virgil it is the temples that are decorated, and the city falls asleep full of wine. Euripides lets a chorus of captive women remember the night, singing and dancing included (Trojan Women).',
       choices: [
         { label: 'Listen to the footsteps.', next: 'voices', requires: ['helen'] },
         { label: 'Wait for Sinon.', next: 'signal' },
@@ -282,7 +282,7 @@ export const woodenHorse: Story = {
         'The soldiers beside you lift their spears, and then they see what it is, and lower them again. Nobody gives an order. He goes past close enough to touch, and keeps looking behind him for someone who is not there.',
         'You think of your own father, and of your son, who must be about that size. Then the smoke covers them.',
       ],
-      lore: 'Apollodorus says that the Greeks let Aeneas go because of his devotion to his father. In Virgil he has to slip out unseen, and loses his wife Creusa on the way. The group of three was a favorite image in Rome, which claimed him as its ancestor, and Julius Caesar put it on his coins. That Odysseus watched is our invention.',
+      lore: 'Apollodorus says that the Greeks let Aeneas go because of his devotion to his father. In Virgil he has to slip out unseen, and loses his wife Creusa on the way. The group of three was a favorite image in Rome, which claimed him as its ancestor. Julius Caesar put Aeneas on a coin with his father on his shoulder and, in his other hand, the Palladium. That Odysseus watched is our invention.',
       choices: [{ label: 'Wait for morning.', next: 'captives' }],
     },
     {
@@ -358,7 +358,7 @@ export const woodenHorse: Story = {
         'So you do what you are good at. You tell the kings that a dead child will be a song within a year, and that they will be the villains in it. You tell them the gods are already angry. You say that a boy with no city and no army is only a boy. You talk until they are bored, and want to go and count their gold.',
         'He goes on the ship with his mother. It is not freedom, and you do not pretend to her that it is. But years later a traveler tells you about a young man in the hills above the Scamander, who has gathered some people together and is building a wall. It is quite a low one, the traveler says. It has a wide gate.',
       ],
-      lore: 'In nearly every ancient version the boy is thrown from the walls, and this rescue is the game’s own invention. But some did tell it differently. Strabo (13.1) reports that a son of Hector named Scamandrius founded the town of Scepsis, on the slopes of Mount Ida; in the Iliad that is Hector’s own name for Astyanax. The plough and the salt are from the story of how Odysseus pretended to be mad to escape the war.',
+      lore: 'In nearly every ancient version the boy is thrown from the walls, and this rescue is the game’s own invention. But some did tell it differently. Strabo (13.1.52) reports that Scamandrius, a son of Hector, moved the town of Scepsis to a new site below Mount Ida together with the son of Aeneas, and that their families were kings there for a long time. In the Iliad that is Hector’s own name for Astyanax. The plough and the salt are from the story of how Odysseus pretended to be mad to escape the war.',
     },
   ],
 };
