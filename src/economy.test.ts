@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cards, cleanSave, getCard, latestSetId, makePack, pullCard, STARTING_WALLET } from './cards';
+import { cards, cleanSave, getCard, latestSetId, makePack, PACK_SIZE, pullCard, STARTING_WALLET } from './cards';
 import { activeSpecial, buyCard, CARD_PRICE, claimMilestones, DUPLICATE_VALUE, freePackReady, LIVE_DAYS, milestoneProgress, milestones, nextSpecialAt, pay, payDuplicate, premiumPack, SLOT_DAYS, specialPacks, drawPack } from './economy';
 import { stories } from './stories';
 
@@ -143,6 +143,10 @@ describe('special packs', () => {
     expect(activeSpecial(start + LIVE_DAYS * DAY)).toBeNull();
     expect(nextSpecialAt(start + LIVE_DAYS * DAY)).toBe(start + SLOT_DAYS * DAY);
     expect(nextSpecialAt(start + 5)).toBe(start + 5);
+  });
+
+  it('has enough different cards in its set to fill every pack', () => {
+    for (const def of specialPacks()) expect(cards.filter((c) => c.setId === def.setId && def.accepts!(c)).length).toBeGreaterThanOrEqual(PACK_SIZE);
   });
 
   it('only draws cards that fit the pack', () => {

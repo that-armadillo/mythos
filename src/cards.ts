@@ -1,9 +1,11 @@
 import { olympus } from './data/olympus';
+import { troy } from './data/troy';
 import { cleanHistory } from './history';
 import { cleanQuest } from './quests';
 import { cleanShowcase } from './showcase';
 import { cleanStories } from './stories';
-import type { Card, CopyResult, PackSlot, Rarity, Save, Treatment, TreatmentName } from './types';
+import type { SymbolName } from './symbols';
+import type { Card, CardData, CopyResult, PackSlot, Rarity, Save, Treatment, TreatmentName } from './types';
 
 export const PACK_SIZE = 5;
 /** PACK_SIZE spelled out, for copy like "Five cards". */
@@ -11,8 +13,25 @@ export const PACK_SIZE_WORD = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Se
 /** Drachmae a new or reset save starts with. */
 export const STARTING_WALLET = 300;
 
+interface SetDef {
+  id: string;
+  name: string;
+  volume: string;
+  /** Ink colour on the card back. */
+  backInk: string;
+  /** Emblem on the pack wrapper. */
+  seal: SymbolName;
+  culture: string;
+  blurb: string;
+  data: CardData[];
+  latest?: boolean;
+}
+
 /** To add a set: import its card data and append one entry here. Card ids must be unique across sets. */
-const setDefs = [{ id: 'olympus', name: 'Age of Olympus', volume: 'I', backInk: '#cbbb90', culture: 'Greek', blurb: 'Gods, heroes and legends of ancient Greece.', data: olympus, latest: true }];
+const setDefs: SetDef[] = [
+  { id: 'olympus', name: 'Age of Olympus', volume: 'I', backInk: '#cbbb90', seal: 'bolt', culture: 'Greek', blurb: 'Gods, heroes and legends of ancient Greece.', data: olympus },
+  { id: 'troy', name: 'The Trojan War', volume: 'II', backInk: '#e0a878', seal: 'shield', culture: 'Greek', blurb: 'Ten years of siege, one wooden horse. The heroes on both sides of the walls.', data: troy, latest: true },
+];
 
 export const cards: Card[] = setDefs.flatMap((set) => set.data.map((c, i) => ({ ...c, setId: set.id, number: i + 1 })));
 

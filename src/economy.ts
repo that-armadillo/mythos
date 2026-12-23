@@ -1,6 +1,6 @@
-import { addCopy, cards, getCard, latestSetId, makePack, setName } from './cards';
+import { addCopy, cards, getCard, latestSetId, makePack, PACK_SIZE, setName, sets } from './cards';
 import { stories } from './stories';
-import type { Card, Category, PackSlot, Rarity, Save } from './types';
+import type { Card, PackSlot, Rarity, Save } from './types';
 
 export const CURRENCY = 'Drachmae';
 
@@ -49,30 +49,21 @@ export const premiumPack = (setId = latestSetId): PackDef => ({
 
 export const SPECIAL_PRICE = 150;
 
-/** Every themed pack that can come around: one per card category and one per story, from the latest set. */
-export function specialPacks(setId = latestSetId): PackDef[] {
-  const inSet = cards.filter((c) => c.setId === setId);
-  const categories = [...new Set(inSet.map((c) => c.category))] as Category[];
-  const byCategory = categories.map((category): PackDef => ({
-    id: `category-${category.toLowerCase()}`,
-    name: `${category} pack`,
-    blurb: `Five cards, all ${category}.`,
-    price: SPECIAL_PRICE,
-    setId,
-    accepts: (c) => c.category === category,
-  }));
-  const byStory = stories.map((story): PackDef => {
-    const ids = new Set([...story.core, ...story.supporting]);
-    return {
-      id: `story-${story.id}`,
-      name: `${story.title} pack`,
-      blurb: 'Five cards drawn only from this story’s cast.',
-      price: SPECIAL_PRICE,
-      setId,
-      accepts: (c) => ids.has(c.id),
-    };
+/** Every themed pack that can come around, from every set: one per card category and one per story. Themes too small to fill a pack with different cards are left out. */
+export function specialPacks(): PackDef[] {
+  return sets.flatMap(({ id: setId, name: setTitle }) => {
+    const inSet = cards.filter((c) => c.setId === setId);
+    const theme = (id: string, name: string, blurb: string, accepts: (c: Card) => boolean): PackDef[] =>
+      inSet.filter(accepts).length < PACK_SIZE ? [] : [{ id: `${setId}-${id}`, name, blurb, price: SPECIAL_PRICE, setId, accepts }];
+    const categories = [...new Set(inSet.map((c) => c.category))];
+    return [
+      ...categories.flatMap((category) => theme(`category-${category.toLowerCase()}`, `${category} pack`, `Five cards, all ${category} from ${setTitle}.`, (c) => c.category === category)),
+      ...stories.flatMap((story) => {
+        const ids = new Set([...story.core, ...story.supporting]);
+        return theme(`story-${story.id}`, `${story.title} pack`, 'Five cards drawn only from this story’s cast.', (c) => ids.has(c.id));
+      }),
+    ];
   });
-  return [...byCategory, ...byStory];
 }
 
 /** Deterministic PRNG so every player sees the same offer at the same time. */
@@ -112,8 +103,8 @@ export interface SpecialOffer {
   endsAt: number;
 }
 
-export function activeSpecial(now = Date.now(), setId = latestSetId): SpecialOffer | null {
-  const defs = specialPacks(setId);
+export function activeSpecial(now = Date.now()): SpecialOffer | null {
+  const defs = specialPacks();
   if (!defs.length) return null;
   const length = SLOT_DAYS * DAY;
   const slot = Math.floor(now / length);

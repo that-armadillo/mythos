@@ -8,7 +8,7 @@ import { advanceQuest, QUEST_REWARD } from './quests';
 import { collectMilestones } from './rewards';
 import { navigate } from './router';
 import { hasUnfinishedPack, persist, store } from './store';
-import { seal } from './symbols';
+import { symbol } from './symbols';
 import type { PackSlot } from './types';
 
 const LAST = PACK_SIZE - 1;
@@ -38,7 +38,7 @@ const packSetName = () => setName(packSetId());
 
 /** `shiny` marks a completed set; only Home and Packs pass it, so the tear animation keeps the plain foil. */
 export function wrapperHTML(setId = packSetId(), shiny = false): string {
-  return `<div class="pack-display${shiny ? ' is-complete' : ''}" role="img" aria-label="Sealed ${setName(setId)} booster pack${shiny ? ', set complete' : ''}"><div class="wrapper-face"><span class="wrapper-brand">MYTHOS</span><div class="seal">${seal.replace('0 0 100 105', '12 0 84 101')}</div><h2>${splitName(setInfo(setId).name).join(' <br>').toUpperCase()}</h2><div class="pack-rule"></div><span class="wrapper-edition">VOL. ${setInfo(setId).volume}${shiny ? ' · COMPLETE' : ''}</span></div><span class="wrapper-notch" aria-hidden="true"></span></div>`;
+  return `<div class="pack-display set-${setId}${shiny ? ' is-complete' : ''}" role="img" aria-label="Sealed ${setName(setId)} booster pack${shiny ? ', set complete' : ''}"><div class="wrapper-face"><span class="wrapper-brand">MYTHOS</span><div class="seal">${symbol(setInfo(setId).seal).replace('0 0 100 105', '12 0 84 101')}</div><h2>${splitName(setInfo(setId).name).join(' <br>').toUpperCase()}</h2><div class="pack-rule"></div><span class="wrapper-edition">VOL. ${setInfo(setId).volume}${shiny ? ' · COMPLETE' : ''}</span></div><span class="wrapper-notch" aria-hidden="true"></span></div>`;
 }
 
 // ---- Opening animation ----
@@ -161,7 +161,7 @@ export function startPack({ auto = false, setId = latestSetId, def, free = false
 }
 
 function openingHTML(): string {
-  return `<div class="opening-overlay"><div class="opening-wrapper"><div class="foil-body" aria-hidden="true">${wrapperHTML()}</div>`
+  return `<div class="opening-overlay"><div class="opening-wrapper set-${packSetId()}"><div class="foil-body" aria-hidden="true">${wrapperHTML()}</div>`
     + `<div class="tear-piece tear-rest" aria-hidden="true"><i></i></div><div class="tear-piece tear-lift" aria-hidden="true"><i></i></div><div class="tear-light" aria-hidden="true"></div>`
     + `<div class="foil-tear" role="button" tabindex="0" aria-label="Tear open the pack"></div></div>`
     + `<div class="tear-help"><p>Drag across the top to tear open</p><button class="secondary tear-open">Tear open</button></div></div>`;

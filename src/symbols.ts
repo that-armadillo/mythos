@@ -1,3 +1,4 @@
+import { troyArt } from './symbols-troy';
 import type { Card } from './types';
 const shapes = {
 bolt:'<path d="M62 10 27 57h28l-9 34 35-48H54z"/>',
@@ -26,10 +27,10 @@ maze:'<path d="M82 86H14V14h72v58H28V28h44v30H42V42h16M14 72h14M72 72v14M86 14v7
 };
 export type SymbolName = keyof typeof shapes;
 export function symbol(name: SymbolName){return `<svg viewBox="0 0 100 105" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[name]||shapes.bolt}</svg>`}
-export const seal=symbol('bolt');
 // Card identities share an engraved line style, with a distinct mythological composition.
 const part=(name: SymbolName,transform='')=>`<g${transform?` transform="${transform}"`:''}>${shapes[name]}</g>`;
 const cardArt: Record<string, string> = {
+...troyArt,
 zeus:part('bolt','translate(-4 0)')+'<path d="M17 34h12M71 26h12M19 74h13M69 74h13"/>',
 athena:part('owl','translate(8 1) scale(.84)')+'<path d="M17 84q-5-20 5-37M21 73q-12-2-11-10 11 0 11 10M21 59q9-4 11-12-11-1-11 12M74 86q13-9 15-23M81 78q-1-11-9-13 0 10 9 13"/>',
 poseidon:"<path d=\"M5 64C23 72 35 36 54 32C65 29 75 35 79 44C66 36 52 41 53 53C54 66 68 77 66 88M5 64C14 84 30 61 42 61C47 61 50 64 51 67C44 63 39 66 41 72C44 83 62 73 73 75C84 77 86 57 96 65C90 63 88 70 91 74C96 81 97 72 99 73\"/>",
