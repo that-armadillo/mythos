@@ -531,6 +531,8 @@ function refreshPack(fresh: number[]): void {
   if (!$maybe('.pack-screen')) return;
   const pack = store.save.pack!;
   const stack = !!$maybe('.stack-screen');
+  // Hidden, not removed, so the cards do not jump mid-flip.
+  $maybe('.resume-notice')?.style.setProperty('visibility', 'hidden');
   for (const i of fresh) {
     const old = $maybe(`[data-pack-position="${i}"]`);
     if (!old) continue;
