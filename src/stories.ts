@@ -1,8 +1,9 @@
+import { judgementOfParis } from './data/stories/judgement-of-paris';
 import { perseus } from './data/stories/perseus';
 import { theseus } from './data/stories/theseus';
 import type { Choice, PackSlot, Scene, Story, StoryProgress } from './types';
 
-export const stories: Story[] = [perseus, theseus];
+export const stories: Story[] = [perseus, theseus, judgementOfParis];
 
 export function getStory(id: string): Story | undefined {
   return stories.find((s) => s.id === id);
