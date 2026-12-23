@@ -1,4 +1,4 @@
-import { setInfo, setSize, treatment } from './cards';
+import { setInfo, setSize, sharesName, treatment } from './cards';
 import { cardSymbol } from './symbols';
 import type { Card, Rarity } from './types';
 
@@ -24,7 +24,7 @@ interface CardOptions {
 export function cardHTML(c: Card, count = 0, { hidden = false, back = false, showTreatment = true }: CardOptions = {}): string {
   if (back) return cardBack(c);
   const cosmetic = !hidden && showTreatment ? treatment(count, c.rarity) : 'Standard';
-  return `<div class="card category-${c.category.toLowerCase()} rarity-${c.rarity.toLowerCase()} treatment-${cosmetic.toLowerCase()} ${hidden ? 'unowned' : ''}">`
+  return `<div class="card category-${c.category.toLowerCase()} rarity-${c.rarity.toLowerCase()} treatment-${cosmetic.toLowerCase()} ${hidden ? 'unowned' : ''}${sharesName(c) ? ' shares-name' : ''}">`
     + `<div class="treatment-engraving" aria-hidden="true"></div>`
     + `<div class="card-inner"><div class="card-frame" aria-hidden="true"></div>${cornerMark('left')}${cornerMark('right')}`
     + `<div class="card-top"><span>${c.category.toUpperCase()}</span><span>${String(c.number).padStart(2, '0')} / ${setSize(c.setId)}</span></div>`
