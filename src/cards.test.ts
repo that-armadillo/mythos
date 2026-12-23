@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addCopy, cards, cleanSave, copyResult, latestSetId, makePack, nextTreatment, PACK_SIZE, pullCard, setComplete, sets, setsCompletedByPack, STARTING_WALLET, treatment, TREATMENT_COPIES, weights } from './cards';
+import { addCopy, cardLabel, cards, cleanSave, copyResult, latestSetId, makePack, nextTreatment, PACK_SIZE, pullCard, setComplete, sets, setsCompletedByPack, STARTING_WALLET, treatment, TREATMENT_COPIES, weights } from './cards';
 import { cardSymbol } from './symbols';
 import type { Rarity } from './types';
 
@@ -12,6 +12,14 @@ const sequence = (...values: number[]) => {
 describe('card data', () => {
   it('has unique ids and sequential numbers', () => {
     expect(new Set(cards.map((c) => c.id)).size).toBe(cards.length);
+  });
+
+  it('labels a card with its subtitle only when another card shares its name', () => {
+    const [a, b] = cards;
+    const variant = { ...a, id: `${a.id}-variant`, subtitle: 'Another Tale' };
+    expect(cardLabel(a, [a, b])).toBe(a.name);
+    expect(cardLabel(a, [a, b, variant])).toBe(`${a.name}, ${a.subtitle}`);
+    expect(cardLabel(variant, [a, b, variant])).toBe(`${a.name}, Another Tale`);
   });
 
   it('has at least one card of every rarity', () => {

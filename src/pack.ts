@@ -1,4 +1,4 @@
-import { addCopy, ownsEverything, setsCompletedByPack, getCard, nextTreatment, PACK_SIZE, PACK_SIZE_WORD, latestSetId, setInfo, setName, splitName } from './cards';
+import { addCopy, cardLabel, ownsEverything, setsCompletedByPack, getCard, nextTreatment, PACK_SIZE, PACK_SIZE_WORD, latestSetId, setInfo, setName, splitName } from './cards';
 import { unlockedByPack } from './stories';
 import { cardHTML } from './card-view';
 import { $, $$, $maybe, progress, reducedMotion, toast } from './dom';
@@ -509,7 +509,7 @@ function packItem(p: PackSlot, i: number, fresh = false, stack = false): string 
   const visual = cardHTML(c, r?.after || 0, { back: !r, showTreatment: !!r?.treatmentUnlocked });
   const tag = stack ? 'button' : 'div';
   const face = r
-    ? `<${tag} class="card-display ${stack ? 'stack-face' : ''}" ${stack ? `data-advance="${i}"` : 'role="group"'} aria-label="${stack ? 'Continue after ' : ''}${c.name}${legendary ? ', Legendary rarity' : ''}${r.isNew ? ', New discovery' : ''}">`
+    ? `<${tag} class="card-display ${stack ? 'stack-face' : ''}" ${stack ? `data-advance="${i}"` : 'role="group"'} aria-label="${stack ? 'Continue after ' : ''}${cardLabel(c)}${legendary ? ', Legendary rarity' : ''}${r.isNew ? ', New discovery' : ''}">`
       + visual
       + (fresh ? `<div class="reveal-back" aria-hidden="true">${cardHTML(c, 0, { back: true })}</div>` : '')
       + (fresh && legendary ? sparkleHTML() : '')
@@ -565,7 +565,7 @@ function revealAnnouncement(fresh: number[]): string {
     const p = pack[fresh[0]];
     const r = p.result!;
     const outcome = r.isNew ? ' · New discovery!' : r.treatmentUnlocked ? ` · ${r.treatmentUnlocked} treatment unlocked!` : ' added to your collection.';
-    return `${getCard(p.id).name}${legendaryCount ? ' · Legendary' : ''}${outcome}`;
+    return `${cardLabel(getCard(p.id))}${legendaryCount ? ' · Legendary' : ''}${outcome}`;
   }
   return `${fresh.length} cards revealed${newCount ? ` · ${newCount} new ${newCount === 1 ? 'discovery' : 'discoveries'}` : ''}${legendaryCount ? ` · ${legendaryCount} Legendary` : ''}.`;
 }

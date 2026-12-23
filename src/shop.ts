@@ -1,4 +1,4 @@
-import { getCard, ownsEverything, PACK_SIZE, setComplete, sets } from './cards';
+import { cardLabel, getCard, ownsEverything, PACK_SIZE, setComplete, sets } from './cards';
 import { QUEST_REWARD, questById, questState } from './quests';
 import { $, $$, $maybe, progress } from './dom';
 import { activeSpecial, CURRENCY, formatWait, FREE_PACK_HOURS, freePackReadyAt, milestoneProgress, nextSpecialAt, premiumPack, standardPack, type PackDef } from './economy';
@@ -65,7 +65,7 @@ function historyHTML(): string {
   const rows = list.map((h) => `<li><div class="history-meta"><strong>${esc(h.name)}</strong><time datetime="${new Date(h.at).toISOString()}">${date.format(h.at)}</time></div>`
     + `<div class="history-cards">${h.cards.map((c) => {
       const card = getCard(c.id);
-      return `<span class="history-card odds-${card.rarity.toLowerCase()}">${c.isNew ? '<span class="history-new" aria-hidden="true">✦</span>' : ''}${esc(card.name)}${c.isNew ? '<span class="sr-only"> (new)</span>' : ''}</span>`;
+      return `<span class="history-card odds-${card.rarity.toLowerCase()}">${c.isNew ? '<span class="history-new" aria-hidden="true">✦</span>' : ''}${esc(cardLabel(card))}${c.isNew ? '<span class="sr-only"> (new)</span>' : ''}</span>`;
     }).join('')}</div></li>`).join('');
   return `<section class="pack-history" aria-labelledby="history-title"><h2 id="history-title">Recent packs</h2><ol>${rows}</ol></section>`;
 }

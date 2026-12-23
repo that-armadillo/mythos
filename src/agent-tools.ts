@@ -1,5 +1,5 @@
 // Exposes the game to browser AI agents via the experimental WebMCP API (document.modelContext), when available.
-import { cards, PACK_SIZE, treatment } from './cards';
+import { cardLabel, cards, PACK_SIZE, treatment } from './cards';
 import { autoRevealing, completeTear, opening, packScreen, revealPositions, startPack } from './pack';
 import { store } from './store';
 
@@ -37,7 +37,7 @@ const tools: AgentTool[] = [
       total: cards.length,
       cards: cards
         .filter((c) => store.save.owned[c.id])
-        .map((c) => ({ id: c.id, name: c.name, copies: store.save.owned[c.id], treatment: treatment(store.save.owned[c.id], c.rarity) })),
+        .map((c) => ({ id: c.id, name: cardLabel(c), copies: store.save.owned[c.id], treatment: treatment(store.save.owned[c.id], c.rarity) })),
     }),
   },
   {

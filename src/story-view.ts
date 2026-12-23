@@ -1,4 +1,4 @@
-import { getCard } from './cards';
+import { cardLabel, getCard } from './cards';
 import { cardHTML } from './card-view';
 import { showCardInCollection } from './collection';
 import { $, $$, progress } from './dom';
@@ -8,7 +8,7 @@ import { persist, store } from './store';
 import { cardSymbol } from './symbols';
 import type { Story, StoryProgress } from './types';
 
-const cardName = (id: string) => getCard(id).name;
+const cardName = (id: string) => cardLabel(getCard(id));
 
 /** A small card tag: gold with a tick when owned, dimmed when not. */
 function chip(id: string): string {

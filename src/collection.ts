@@ -1,4 +1,4 @@
-import { cards, getCard, latestSetId, nextTreatment, sets, setInfo, setName, setSize, treatment, treatmentsFor } from './cards';
+import { cardLabel, cards, getCard, latestSetId, nextTreatment, sets, setInfo, setName, setSize, treatment, treatmentsFor } from './cards';
 import { cardHTML } from './card-view';
 import { showDialog } from './dialogs';
 import { buyCard, CARD_PRICE, CURRENCY } from './economy';
@@ -60,7 +60,7 @@ function collectionItemHTML(c: Card): string {
   const count = store.save.owned[c.id] || 0;
   const awaiting = storiesAwaiting(c.id, store.save.owned).map((s) => s.title);
   const needed = awaiting.length ? `, needed to unlock ${awaiting.join(' and ')}` : '';
-  const label = `${c.name}, ${count} copies, ${c.rarity}, ${count ? treatment(count, c.rarity) : 'undiscovered'} treatment${needed}`;
+  const label = `${cardLabel(c)}, ${count} copies, ${c.rarity}, ${count ? treatment(count, c.rarity) : 'undiscovered'} treatment${needed}`;
   return `<button class="collection-item card-button ${!count ? 'is-undiscovered' : ''}" data-detail="${c.id}" aria-label="${label}">`
     + (awaiting.length ? `<span class="story-pip" title="Needed for ${awaiting.join(', ')}" aria-hidden="true">✦ STORY</span>` : '')
     + cardHTML(c, count, { hidden: !count })
@@ -149,8 +149,8 @@ function bindBuy(c: Card): void {
     box.innerHTML = `<button class="primary buy${store.save.wallet < price ? ' short' : ''}" id="buy-start" aria-label="Buy this card, ${price} ${CURRENCY}">Buy this card<span class="price">${price}</span></button>`;
     $('#buy-start').onclick = () => {
       const short = price - store.save.wallet;
-      if (short > 0) return toast(`You need ${short} more ${CURRENCY} for ${c.name}.`);
-      box.innerHTML = `<p>Spend ${price} of your ${store.save.wallet} ${CURRENCY} on ${c.name}?</p><div class="dialog-actions"><button class="secondary" id="buy-cancel">Not now</button><button class="primary" id="buy-confirm">Buy card</button></div>`;
+      if (short > 0) return toast(`You need ${short} more ${CURRENCY} for ${cardLabel(c)}.`);
+      box.innerHTML = `<p>Spend ${price} of your ${store.save.wallet} ${CURRENCY} on ${cardLabel(c)}?</p><div class="dialog-actions"><button class="secondary" id="buy-cancel">Not now</button><button class="primary" id="buy-confirm">Buy card</button></div>`;
       $('#buy-cancel').onclick = () => {
         ask();
         $('#buy-start').focus();
@@ -168,7 +168,7 @@ function buy(c: Card): void {
   if (!buyCard(store.save, c.id)) return toast('That card could not be bought.');
   persist();
   const unlocked = awaiting.filter((s) => isUnlocked(s, store.save.owned)).map((s) => s.title);
-  if (!collectMilestones()) toast(`${c.name} joins your collection.`);
+  if (!collectMilestones()) toast(`${cardLabel(c)} joins your collection.`);
   // Redraw behind the dialog, but keep stepping through the same cards even if a filter now hides this one.
   const order = shownIds;
   collection();
@@ -192,7 +192,7 @@ function detail(id: string): void {
   const at = shownIds.indexOf(id);
   const canStep = at >= 0 && shownIds.length > 1;
   const neighbour = (step: number) => shownIds[(at + step + shownIds.length) % shownIds.length];
-  const stepButton = (step: number, name: string, arrow: string) => `<button class="icon-button" data-step="${step}" aria-label="${name} card: ${getCard(neighbour(step)).name}">${arrow}</button>`;
+  const stepButton = (step: number, name: string, arrow: string) => `<button class="icon-button" data-step="${step}" aria-label="${name} card: ${cardLabel(getCard(neighbour(step)))}">${arrow}</button>`;
   showDialog(dialog, (canStep ? `<div class="detail-nav">${stepButton(-1, 'Previous', '‹')}<span>${at + 1} / ${shownIds.length}</span>${stepButton(1, 'Next', '›')}</div>` : '')
     + `<div class="detail-layout">`
     + `<div class="detail-card">${cardHTML(c, count, { hidden: !count })}</div>`
