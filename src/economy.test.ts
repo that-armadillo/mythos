@@ -159,7 +159,7 @@ describe('special packs', () => {
 
   it('offers each story pack only from the set its cast belongs to', () => {
     const storyPacks = specialPacks().map((d) => d.id).filter((id) => id.includes('-story-'));
-    expect(storyPacks).toEqual(['olympus-story-perseus', 'olympus-story-theseus', 'troy-story-judgement-of-paris']);
+    expect(storyPacks).toEqual(['olympus-story-perseus', 'olympus-story-theseus', 'troy-story-judgement-of-paris', 'troy-story-wrath-of-achilles']);
   });
 
   it('only draws cards that fit the pack', () => {
