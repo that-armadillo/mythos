@@ -24,7 +24,7 @@ export const judgementOfParis: Story = {
         'She comes anyway, and is stopped at the door. So she throws something in over the heads of the guests. It rolls between the tables and comes to rest: a golden apple, marked “for the fairest”.',
         'Three goddesses reach for it at the same moment. They are Hera, Athena and Aphrodite.',
       ],
-      lore: 'Hyginus (Fabulae 92) tells it this way, with Eris shut out and throwing the apple through the door. The oldest version we know of, the lost epic Cypria, survives only in a summary. There Eris starts the quarrel at the wedding, but the summary does not mention an apple. The writing on the apple appears in Lucian, in the second century AD.',
+      lore: 'Hyginus (Fabulae 92) tells it this way, with Eris shut out and throwing the apple through the door. The oldest version we know of, the lost epic Cypria, survives only in a summary and a few fragments. In the summary Eris starts the quarrel at the wedding, but no apple is mentioned. The writing on the apple appears in Lucian, in the second century AD.',
       choices: [
         { label: 'Look at the bride.', next: 'bride', requires: ['thetis'] },
         { label: 'Follow the uninvited guest.', next: 'uninvited', requires: ['eris'] },
@@ -105,7 +105,7 @@ export const judgementOfParis: Story = {
         '“You were not born to this,” she says. “Choose me, and you will be king. Not of a town. All of Asia will be yours, and the edge of Europe, and no man alive will be richer.”',
         'Far below, the towers of Troy are catching the sun. You have never been inside.',
       ],
-      lore: 'Every source has Hera offer power, but the size of it changes. In Apollodorus (Epitome 3.2) it is a kingdom over all men, in Hyginus all lands and the greatest wealth, in Lucian all of Asia. Euripides (Trojan Women) makes it Asia and the bounds of Europe, which is the version used here.',
+      lore: 'Whenever a source spells out Hera’s offer, it is power, but the size of it changes. In Apollodorus (Epitome 3.2) it is a kingdom over all men, in Hyginus all lands and the greatest wealth, in Lucian all of Asia. Euripides (Trojan Women) makes it Asia and the bounds of Europe, which is the version used here.',
       choices: [{ label: 'Turn to Athena.', next: 'athena' }],
     },
     {
@@ -129,7 +129,7 @@ export const judgementOfParis: Story = {
         'Then she tells you about a woman in Sparta called Helen, the most beautiful in the world. She describes her for some time. “Choose me,” she says, “and she will love you.”',
         'You ask if this Helen is married. Aphrodite says that you should leave that to her.',
       ],
-      lore: 'Helen is Aphrodite’s offer in every version. The question about her husband comes from Lucian, where Aphrodite laughs it off. Paris has a wife as well: the nymph Oenone, who lives with him on Ida. Ovid wrote her an angry, heartbroken letter to him (Heroides 5).',
+      lore: 'Helen is Aphrodite’s offer in almost every version. In a stage show described by Apuleius, she promises only a bride as beautiful as herself. The question about her husband comes from Lucian, where Aphrodite laughs it off. Paris has a wife as well: the nymph Oenone, who lives with him on Ida. Ovid wrote her an angry, heartbroken letter to him (Heroides 5).',
       choices: [{ label: 'Weigh the apple in your hand.', next: 'judgement' }],
     },
     {
@@ -234,7 +234,7 @@ export const judgementOfParis: Story = {
         'On the open sea the wind turns on you. It is Hera’s storm, and it is the first you have heard from her since the mountain. It drives your ships far off course, all the way to Sidon.',
         'When the sky clears at last, Helen is standing at the rail with her back to you.',
       ],
-      lore: 'The treasure and Hera’s storm are in both the Cypria and Apollodorus (Epitome 3.3-4), and Apollodorus gives the age of the daughter, Hermione. Not every poet knew about the storm. Herodotus noticed that in the Cypria he had read, Paris reached Troy in three days with a fair wind.',
+      lore: 'The treasure and Hera’s storm are in both the Cypria and Apollodorus (Epitome 3.3-4), and Apollodorus gives the age of the daughter, Hermione. The summary of the Cypria may not match the poem Herodotus knew: he says (2.117) that in it Paris reached Troy on the third day, with a fair wind and a smooth sea.',
       choices: [
         { label: 'Look closely at the woman at the rail.', next: 'end-cloud', requires: ['helen'] },
         { label: 'Set a course for Troy.', next: 'end-promise-kept' },
