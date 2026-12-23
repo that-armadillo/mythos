@@ -97,3 +97,10 @@ registerAgentTools();
 
 // Fetch every font weight up front so a late first use (e.g. on the pack summary) can't swap text mid-transition.
 for (const w of [400, 500, 600, 700]) for (const f of ['Cormorant Garamond', 'DM Sans']) void document.fonts.load(`${w} 1em "${f}"`);
+
+// Installable app and offline play. Production only, so the dev server is never served from a cache.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {
+    // The game works without it, just not offline.
+  });
+}
