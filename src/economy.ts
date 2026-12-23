@@ -1,6 +1,6 @@
-import { addCopy, cards, getCard, latestSetId, makePack, setName } from './cards';
+import { addCopy, cards, getCard, latestSetId, makePack, PACK_SIZE, setName, sets } from './cards';
 import { stories } from './stories';
-import type { Card, Category, PackSlot, Rarity, Save } from './types';
+import type { Card, PackSlot, Rarity, Save } from './types';
 
 export const CURRENCY = 'Drachmae';
 
@@ -18,6 +18,8 @@ export const TIER_REWARD: Record<Rarity, number> = { Common: 50, Uncommon: 100, 
 /** Drachmae to buy a card you don't own yet. About what the standard packs to find it would cost for a Legendary, less for the others. */
 export const CARD_PRICE: Record<Rarity, number> = { Common: 200, Uncommon: 300, Rare: 600, Epic: 1000, Legendary: 2000 };
 export const CATEGORY_REWARD = 250;
+/** Small categories pay this much per card instead, up to CATEGORY_REWARD. */
+export const CATEGORY_REWARD_PER_CARD = 50;
 export const STORY_REWARD = 150;
 
 export interface PackDef {
@@ -49,30 +51,21 @@ export const premiumPack = (setId = latestSetId): PackDef => ({
 
 export const SPECIAL_PRICE = 150;
 
-/** Every themed pack that can come around: one per card category and one per story, from the latest set. */
-export function specialPacks(setId = latestSetId): PackDef[] {
-  const inSet = cards.filter((c) => c.setId === setId);
-  const categories = [...new Set(inSet.map((c) => c.category))] as Category[];
-  const byCategory = categories.map((category): PackDef => ({
-    id: `category-${category.toLowerCase()}`,
-    name: `${category} pack`,
-    blurb: `Five cards, all ${category}.`,
-    price: SPECIAL_PRICE,
-    setId,
-    accepts: (c) => c.category === category,
-  }));
-  const byStory = stories.map((story): PackDef => {
-    const ids = new Set([...story.core, ...story.supporting]);
-    return {
-      id: `story-${story.id}`,
-      name: `${story.title} pack`,
-      blurb: 'Five cards drawn only from this story’s cast.',
-      price: SPECIAL_PRICE,
-      setId,
-      accepts: (c) => ids.has(c.id),
-    };
+/** Every themed pack that can come around, from every set: one per card category and one per story. Themes too small to fill a pack with different cards are left out. */
+export function specialPacks(): PackDef[] {
+  return sets.flatMap(({ id: setId, name: setTitle }) => {
+    const inSet = cards.filter((c) => c.setId === setId);
+    const theme = (id: string, name: string, blurb: string, accepts: (c: Card) => boolean): PackDef[] =>
+      inSet.filter(accepts).length < PACK_SIZE ? [] : [{ id: `${setId}-${id}`, name, blurb, price: SPECIAL_PRICE, setId, accepts }];
+    const categories = [...new Set(inSet.map((c) => c.category))];
+    return [
+      ...categories.flatMap((category) => theme(`category-${category.toLowerCase()}`, `${category} pack`, `Five cards, all ${category} from ${setTitle}.`, (c) => c.category === category)),
+      ...stories.flatMap((story) => {
+        const ids = new Set([...story.core, ...story.supporting]);
+        return theme(`story-${story.id}`, `${story.title} pack`, 'Five cards drawn only from this story’s cast.', (c) => ids.has(c.id));
+      }),
+    ];
   });
-  return [...byCategory, ...byStory];
 }
 
 /** Deterministic PRNG so every player sees the same offer at the same time. */
@@ -112,8 +105,8 @@ export interface SpecialOffer {
   endsAt: number;
 }
 
-export function activeSpecial(now = Date.now(), setId = latestSetId): SpecialOffer | null {
-  const defs = specialPacks(setId);
+export function activeSpecial(now = Date.now()): SpecialOffer | null {
+  const defs = specialPacks();
   if (!defs.length) return null;
   const length = SLOT_DAYS * DAY;
   const slot = Math.floor(now / length);
@@ -180,7 +173,7 @@ export function milestones(): Milestone[] {
     }
     for (const category of [...new Set(inSet.map((c) => c.category))]) {
       const group = inSet.filter((c) => c.category === category);
-      out.push({ id: `category:${setId}:${category}`, label: `All ${category} in ${setName(setId)}`, reward: CATEGORY_REWARD, ...cardGoal(group) });
+      out.push({ id: `category:${setId}:${category}`, label: `All ${category} in ${setName(setId)}`, reward: Math.min(CATEGORY_REWARD, group.length * CATEGORY_REWARD_PER_CARD), ...cardGoal(group) });
     }
   }
   for (const story of stories) out.push({ id: `story:${story.id}`, label: `Finish ${story.title}`, reward: STORY_REWARD, goal: 1, have: (s) => (s.stories[story.id]?.completed ? 1 : 0) });

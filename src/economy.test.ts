@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cards, cleanSave, getCard, latestSetId, makePack, pullCard, STARTING_WALLET } from './cards';
+import { cards, cleanSave, getCard, latestSetId, makePack, PACK_SIZE, pullCard, STARTING_WALLET } from './cards';
 import { activeSpecial, buyCard, CARD_PRICE, claimMilestones, DUPLICATE_VALUE, freePackReady, LIVE_DAYS, milestoneProgress, milestones, nextSpecialAt, pay, payDuplicate, premiumPack, SLOT_DAYS, specialPacks, drawPack } from './economy';
 import { stories } from './stories';
 
@@ -82,6 +82,14 @@ describe('milestones', () => {
     expect(claimMilestones(save).map((m) => m.id)).toContain(`category:${latestSetId}:Heroes`);
   });
 
+  it('pays small categories per card, up to the full reward', () => {
+    const reward = (id: string) => milestones().find((m) => m.id === id)?.reward;
+    expect(reward('category:troy:Places')).toBe(100);
+    expect(reward('category:troy:Relics')).toBe(200);
+    expect(reward('category:troy:Heroes')).toBe(250);
+    expect(reward('category:olympus:Places')).toBe(250);
+  });
+
   it('reports progress, closest first and paid ones last', () => {
     const save = cleanSave({ wallet: 0 });
     const legendary = cards.filter((c) => c.setId === latestSetId && c.rarity === 'Legendary');
@@ -143,6 +151,10 @@ describe('special packs', () => {
     expect(activeSpecial(start + LIVE_DAYS * DAY)).toBeNull();
     expect(nextSpecialAt(start + LIVE_DAYS * DAY)).toBe(start + SLOT_DAYS * DAY);
     expect(nextSpecialAt(start + 5)).toBe(start + 5);
+  });
+
+  it('has enough different cards in its set to fill every pack', () => {
+    for (const def of specialPacks()) expect(cards.filter((c) => c.setId === def.setId && def.accepts!(c)).length).toBeGreaterThanOrEqual(PACK_SIZE);
   });
 
   it('only draws cards that fit the pack', () => {

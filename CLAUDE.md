@@ -1,13 +1,13 @@
 # Mythos
 
-Static card-collector game: TypeScript + Vite, no backend, save in localStorage (`pantheon.collection.v1`). One set so far (Age of Olympus, 36 cards) with pack opening, a collection, and card-gated Stories.
+Static card-collector game: TypeScript + Vite, no backend, save in localStorage (`pantheon.collection.v1`). Two sets of 36 cards (Age of Olympus, The Trojan War) with pack opening, a collection, and card-gated Stories.
 
 ## Commands
 - `npm run dev` (port 3000) / `npm run preview` (4173). Start servers with `preview_start`, not Bash.
 - Before every commit: `npx vitest run` and `npx tsc --noEmit`.
 
 ## Where things live
-- `src/data/olympus.ts`: cards (each has `rarity`). `src/cards.ts` `setDefs` is the set registry: add a set by importing its data and appending an entry (ids unique across sets). `cards`, `sets`, `setSize`, `setName` derive from it. Card backs read name, volume and ink colour from the entry, and carry a `set-<id>` class for set-specific CSS. `makePack(random, setId)` draws from one set (default: the `latest` one); pack size is global (every set is the same size). `weights` and stories are still global, not per set.
+- `src/data/olympus.ts`, `src/data/troy.ts`: cards (each has `rarity`). A character can return in a later set with a new id (`achilles-troy`) and subtitle; use `cardLabel` wherever a name shows without its subtitle. Art is keyed by card id in `src/symbols.ts` and `src/symbols-troy.ts`. `src/cards.ts` `setDefs` is the set registry: add a set by importing its data and appending an entry (ids unique across sets). `cards`, `sets`, `setSize`, `setName` derive from it. Card backs read name, volume and ink colour from the entry, and carry a `set-<id>` class for set-specific CSS. `makePack(random, setId)` draws from one set (default: the `latest` one); pack size is global (every set is the same size). `weights` and stories are still global, not per set.
 - `src/cards.ts` `weights`: pack odds, must sum to 100. If changed, update the roll-band cases in `src/cards.test.ts`. The odds dialog (`src/main.ts`) is generated from `weights`.
 - `src/data/stories/*.ts` + `src/stories.ts` (`stories` array): story data and logic. `src/story-view.ts`: UI. Types in `src/types.ts`.
 - `src/quests.ts` (daily quest, local-midnight rollover, `QUEST_REWARD`), `src/history.ts` (last 20 finished packs, recorded on the final reveal), `src/showcase.ts` (up to 5 pinned cards on Home). Each has a `clean*` validator called from `cleanSave`; a new save field needs one too, plus the empty-save case in `src/cards.test.ts`.
@@ -22,8 +22,9 @@ Copy the shape of `src/data/stories/theseus.ts` and add it to `stories`. `src/st
 
 ## Adding a set
 1. New `src/data/<set>.ts` with the cards (order = collector number, ids unique across sets).
-2. Append an entry to `setDefs` in `src/cards.ts`: `id`, `name`, `volume`, `backInk`, `culture` (shown as a badge on card detail), `blurb`, `data`; move `latest: true` to the newest set.
-3. Optional: CSS under `.set-<id>` for a different card back. Stories and odds stay global.
+2. Append an entry to `setDefs` in `src/cards.ts`: `id`, `name`, `volume`, `backInk`, `seal` (pack emblem), `culture` (shown as a badge on card detail), `blurb`, `data`; move `latest: true` to the newest set.
+3. Optional: CSS under `.card-back.set-<id>` and `.pack-display.set-<id>` for a different card back and pack foil. Stories and odds stay global.
+4. Themed packs cover every set, and skip themes with fewer than `PACK_SIZE` cards.
 
 ## Rules
 - Rarity tiers: each tier smaller than the one below (Legendary 3, Epic 5, Rare 8, Uncommon 8, Common 12). Odds Common 42 / Uncommon 30 / Rare 17 / Epic 8 / Legendary 3. Lore and rarity calls are the user's, so ask before changing them.

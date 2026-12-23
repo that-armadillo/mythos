@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addCopy, cards, cleanSave, copyResult, latestSetId, makePack, nextTreatment, PACK_SIZE, pullCard, setComplete, sets, setsCompletedByPack, STARTING_WALLET, treatment, TREATMENT_COPIES, weights } from './cards';
+import { addCopy, cardLabel, cards, cleanSave, copyResult, latestSetId, makePack, nextTreatment, PACK_SIZE, pullCard, setComplete, sets, setsCompletedByPack, STARTING_WALLET, treatment, TREATMENT_COPIES, weights } from './cards';
 import { cardSymbol } from './symbols';
 import type { Rarity } from './types';
 
@@ -14,8 +14,19 @@ describe('card data', () => {
     expect(new Set(cards.map((c) => c.id)).size).toBe(cards.length);
   });
 
-  it('has at least one card of every rarity', () => {
-    for (const rarity of Object.keys(weights)) expect(cards.some((c) => c.rarity === rarity)).toBe(true);
+  it('labels a card with its subtitle only when another card shares its name', () => {
+    const [a, b] = cards;
+    const variant = { ...a, id: `${a.id}-variant`, subtitle: 'Another Tale' };
+    expect(cardLabel(a, [a, b])).toBe(a.name);
+    expect(cardLabel(a, [a, b, variant])).toBe(`${a.name}, ${a.subtitle}`);
+    expect(cardLabel(variant, [a, b, variant])).toBe(`${a.name}, Another Tale`);
+  });
+
+  it('has the same size and rarity tiers in every set', () => {
+    const tiers = { Common: 12, Uncommon: 8, Rare: 8, Epic: 5, Legendary: 3 };
+    for (const set of sets) {
+      for (const [rarity, n] of Object.entries(tiers)) expect(cards.filter((c) => c.setId === set.id && c.rarity === rarity)).toHaveLength(n);
+    }
   });
 
   it('renders artwork for every card', () => {
@@ -40,7 +51,7 @@ describe('pull odds', () => {
 
   it('picks the card within the rarity pool from the second roll', () => {
     for (const rarity of Object.keys(weights) as Rarity[]) {
-      const pool = cards.filter((c) => c.rarity === rarity);
+      const pool = cards.filter((c) => c.setId === latestSetId && c.rarity === rarity);
       const roll = { Common: 0, Uncommon: 0.42, Rare: 0.72, Epic: 0.89, Legendary: 0.97 }[rarity];
       expect(pullCard(sequence(roll, 0)).id).toBe(pool[0].id);
       expect(pullCard(sequence(roll, 0.9999999)).id).toBe(pool[pool.length - 1].id);
@@ -167,7 +178,8 @@ describe('set completion', () => {
   const all = Object.fromEntries(cards.map((c) => [c.id, 1]));
   it('is complete only when every card in the set is owned', () => {
     expect(setComplete(latestSetId, all)).toBe(true);
-    const { [cards[0].id]: _, ...missingOne } = all;
+    const missing = cards.find((c) => c.setId === latestSetId)!.id;
+    const { [missing]: _, ...missingOne } = all;
     expect(setComplete(latestSetId, missingOne)).toBe(false);
   });
   it('credits the pack only when it held a new card from the set', () => {

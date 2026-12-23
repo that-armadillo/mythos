@@ -1,4 +1,4 @@
-import { getCard, latestSetId, ownsEverything, setComplete, setInfo, splitName } from './cards';
+import { cardLabel, getCard, latestSetId, ownsEverything, setComplete, setInfo, splitName } from './cards';
 import { questById, questState } from './quests';
 import { cardHTML } from './card-view';
 import { collection, showCardInCollection } from './collection';
@@ -51,7 +51,7 @@ function home(): void {
   const pinned = store.save.showcase;
   if (pinned.length) {
     $('.home').insertAdjacentHTML('beforeend', `<section class="pinned" aria-label="Your showcase"><span class="edition-label">YOUR SHOWCASE</span><div class="pinned-cards">`
-      + pinned.map((id) => `<button class="card-button pinned-card" data-pinned="${id}" aria-label="${getCard(id).name}, open in collection">${cardHTML(getCard(id), store.save.owned[id])}</button>`).join('')
+      + pinned.map((id) => `<button class="card-button pinned-card" data-pinned="${id}" aria-label="${cardLabel(getCard(id))}, open in collection">${cardHTML(getCard(id), store.save.owned[id])}</button>`).join('')
       + `</div></section>`);
     $$('[data-pinned]').forEach((b) => (b.onclick = () => showCardInCollection(b.dataset.pinned!)));
   }

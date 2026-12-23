@@ -1,6 +1,6 @@
-# Mythos · Age of Olympus
+# Mythos
 
-A 36-card Greek mythology collector. Open five-card packs, discover gods, heroes, creatures, relics and places, and earn cosmetic frame Treatments for duplicates. Own a myth's core cards to unlock its story, a short choice-driven retelling where other cards you own open extra choices and endings. Static site: no backend, accounts or currency. Progress is saved in the browser.
+A Greek mythology card collector with two 36-card sets, Age of Olympus and The Trojan War. Open five-card packs, discover gods, heroes, creatures, relics and places, and earn cosmetic frame Treatments for duplicates. Own a myth's core cards to unlock its story, a short choice-driven retelling where other cards you own open extra choices and endings. Static site: no backend, accounts or currency. Progress is saved in the browser.
 
 Built with TypeScript and Vite.
 
@@ -36,9 +36,11 @@ src/
   stories.ts           Story unlock rules and saved-progress validation
   story-view.ts        Stories list and story playthrough screens
   data/olympus.ts      Card data for the Age of Olympus set
+  data/troy.ts         Card data for The Trojan War set
   data/stories/        One typed file per story (see docs/stories-design.md)
   card-view.ts         Card rendering
   symbols.ts           SVG card illustrations
+  symbols-troy.ts      SVG card illustrations for The Trojan War
   store.ts             Save state and localStorage
   agent-tools.ts       Optional WebMCP tools for browser AI agents
   dialogs.ts, dom.ts   Small DOM helpers

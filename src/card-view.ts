@@ -12,6 +12,9 @@ function cardBack(c: Card): string {
   return `<div class="card card-back set-${c.setId}" style="--ink:${set.backInk}"><div class="back-inner"><div class="back-art"><span class="back-wordmark">MYTHOS</span></div><div class="back-set">${set.name.toUpperCase()}</div><div class="back-edition">VOL. ${set.volume}</div></div></div>`;
 }
 
+/** Words of nine letters or more would touch the frame, so those names are set a little smaller. */
+const titleHTML = (name: string) => (/\S{9,}/.test(name) ? `<span class="long-name">${name}</span>` : name);
+
 interface CardOptions {
   hidden?: boolean;
   back?: boolean;
@@ -26,7 +29,7 @@ export function cardHTML(c: Card, count = 0, { hidden = false, back = false, sho
     + `<div class="card-inner"><div class="card-frame" aria-hidden="true"></div>${cornerMark('left')}${cornerMark('right')}`
     + `<div class="card-top"><span>${c.category.toUpperCase()}</span><span>${String(c.number).padStart(2, '0')} / ${setSize(c.setId)}</span></div>`
     + `<div class="card-art">${cardSymbol(c)}</div>`
-    + `<div class="card-title">${c.name}</div>`
+    + `<div class="card-title">${titleHTML(c.name)}</div>`
     + `<div class="card-subtitle">${c.subtitle}</div>`
     + `<div class="card-bottom" aria-label="${c.rarity} rarity"><span class="rarity-emblem" aria-hidden="true">${rarityMarks[c.rarity]}</span></div>`
     + `</div>${hidden ? '<span class="unowned-tag">UNDISCOVERED</span>' : ''}${cosmetic === 'Divine' ? '<div class="divine-sheen" aria-hidden="true"><i></i></div>' : ''}</div>`;
