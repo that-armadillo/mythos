@@ -82,6 +82,14 @@ describe('milestones', () => {
     expect(claimMilestones(save).map((m) => m.id)).toContain(`category:${latestSetId}:Heroes`);
   });
 
+  it('pays small categories per card, up to the full reward', () => {
+    const reward = (id: string) => milestones().find((m) => m.id === id)?.reward;
+    expect(reward('category:troy:Places')).toBe(100);
+    expect(reward('category:troy:Relics')).toBe(200);
+    expect(reward('category:troy:Heroes')).toBe(250);
+    expect(reward('category:olympus:Places')).toBe(250);
+  });
+
   it('reports progress, closest first and paid ones last', () => {
     const save = cleanSave({ wallet: 0 });
     const legendary = cards.filter((c) => c.setId === latestSetId && c.rarity === 'Legendary');

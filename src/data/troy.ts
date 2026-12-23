@@ -76,7 +76,7 @@ export const troy = [
     subtitle: 'Queen of the Amazons',
     symbol: 'shield',
     palette: 'storm-blue',
-    description: 'She leads the Amazons to Troy’s aid after Hector’s death. Achilles kills her in battle and, in many tellings, mourns her at once.',
+    description: 'She leads the Amazons to Troy’s aid after Hector’s death. Achilles kills her in battle and, in some tellings, falls in love with her as she dies.',
     associations: 'Crescent shield · Spear · Amazons',
   },
   {
@@ -87,7 +87,7 @@ export const troy = [
     subtitle: 'Architect of the Horse',
     symbol: 'ship',
     palette: 'olive-gold',
-    description: 'Ten years of force fail to open Troy. Odysseus tries a trick instead: a hollow horse, a false retreat and a few men willing to wait in the dark.',
+    description: 'Ten years of force fail to open Troy. Odysseus tries a trick instead: a hollow horse, a false retreat and a band of men willing to wait in the dark.',
     associations: 'Cunning · Wooden horse · Disguise',
   },
   {
@@ -340,7 +340,7 @@ export const troy = [
     subtitle: 'The Gift That Ended a War',
     symbol: 'horns',
     palette: 'bronze-red',
-    description: 'A great wooden horse left on the beach as an offering. The Trojans pull it through their own gates with Greek soldiers hidden inside.',
+    description: 'A great wooden horse left on the beach as an offering. The Trojans break open their own walls to bring it in, with Greek soldiers hidden inside.',
     associations: 'Epeius · Hidden soldiers · Deception',
   },
   {
@@ -351,7 +351,7 @@ export const troy = [
     subtitle: 'The World in Bronze',
     symbol: 'shield',
     palette: 'sun-gold',
-    description: 'Forged by Hephaestus in a single night. It shows the whole world: stars, cities at peace and war, harvests and dances, ringed by the Ocean.',
+    description: 'Forged by Hephaestus in a single night. It shows the whole world: the stars, a city at peace and one at war, harvests and dances, ringed by the Ocean.',
     associations: 'Hephaestus · Stars · Ocean',
   },
   {

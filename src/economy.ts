@@ -18,6 +18,8 @@ export const TIER_REWARD: Record<Rarity, number> = { Common: 50, Uncommon: 100, 
 /** Drachmae to buy a card you don't own yet. About what the standard packs to find it would cost for a Legendary, less for the others. */
 export const CARD_PRICE: Record<Rarity, number> = { Common: 200, Uncommon: 300, Rare: 600, Epic: 1000, Legendary: 2000 };
 export const CATEGORY_REWARD = 250;
+/** Small categories pay this much per card instead, up to CATEGORY_REWARD. */
+export const CATEGORY_REWARD_PER_CARD = 50;
 export const STORY_REWARD = 150;
 
 export interface PackDef {
@@ -171,7 +173,7 @@ export function milestones(): Milestone[] {
     }
     for (const category of [...new Set(inSet.map((c) => c.category))]) {
       const group = inSet.filter((c) => c.category === category);
-      out.push({ id: `category:${setId}:${category}`, label: `All ${category} in ${setName(setId)}`, reward: CATEGORY_REWARD, ...cardGoal(group) });
+      out.push({ id: `category:${setId}:${category}`, label: `All ${category} in ${setName(setId)}`, reward: Math.min(CATEGORY_REWARD, group.length * CATEGORY_REWARD_PER_CARD), ...cardGoal(group) });
     }
   }
   for (const story of stories) out.push({ id: `story:${story.id}`, label: `Finish ${story.title}`, reward: STORY_REWARD, goal: 1, have: (s) => (s.stories[story.id]?.completed ? 1 : 0) });
