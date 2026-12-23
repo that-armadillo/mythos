@@ -1,4 +1,4 @@
-import { setInfo, setSize, treatment } from './cards';
+import { setInfo, setSize, sharesName, treatment } from './cards';
 import { cardSymbol } from './symbols';
 import type { Card, Rarity } from './types';
 
@@ -12,8 +12,8 @@ function cardBack(c: Card): string {
   return `<div class="card card-back set-${c.setId}" style="--ink:${set.backInk}"><div class="back-inner"><div class="back-art"><span class="back-wordmark">MYTHOS</span></div><div class="back-set">${set.name.toUpperCase()}</div><div class="back-edition">VOL. ${set.volume}</div></div></div>`;
 }
 
-/** Words of nine letters or more would touch the frame, so those names are set a little smaller. */
-const titleHTML = (name: string) => (/\S{9,}/.test(name) ? `<span class="long-name">${name}</span>` : name);
+/** Words of nine letters or more would touch the frame, so those names are set a little smaller. So are names that would wrap to three lines. */
+const titleHTML = (name: string) => (/\S{9,}/.test(name) || name.length > 18 ? `<span class="long-name">${name}</span>` : name);
 
 interface CardOptions {
   hidden?: boolean;
@@ -24,7 +24,7 @@ interface CardOptions {
 export function cardHTML(c: Card, count = 0, { hidden = false, back = false, showTreatment = true }: CardOptions = {}): string {
   if (back) return cardBack(c);
   const cosmetic = !hidden && showTreatment ? treatment(count, c.rarity) : 'Standard';
-  return `<div class="card category-${c.category.toLowerCase()} rarity-${c.rarity.toLowerCase()} treatment-${cosmetic.toLowerCase()} ${hidden ? 'unowned' : ''}">`
+  return `<div class="card category-${c.category.toLowerCase()} rarity-${c.rarity.toLowerCase()} treatment-${cosmetic.toLowerCase()} ${hidden ? 'unowned' : ''}${sharesName(c) ? ' shares-name' : ''}">`
     + `<div class="treatment-engraving" aria-hidden="true"></div>`
     + `<div class="card-inner"><div class="card-frame" aria-hidden="true"></div>${cornerMark('left')}${cornerMark('right')}`
     + `<div class="card-top"><span>${c.category.toUpperCase()}</span><span>${String(c.number).padStart(2, '0')} / ${setSize(c.setId)}</span></div>`

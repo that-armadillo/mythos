@@ -69,9 +69,12 @@ export function getCard(id: string): Card {
   return card;
 }
 
+/** True when another card has the same name, so the name alone is ambiguous. */
+export const sharesName = (c: Card, all: Card[] = cards) => all.some((o) => o.id !== c.id && o.name === c.name);
+
 /** Card name for places that show no subtitle. Adds it when another card shares the name: "Achilles, Wrath at Troy". */
 export const cardLabel = (c: Card, all: Card[] = cards) =>
-  all.some((o) => o.id !== c.id && o.name === c.name) ? `${c.name}, ${c.subtitle}` : c.name;
+  sharesName(c, all) ? `${c.name}, ${c.subtitle}` : c.name;
 
 /** Percent chance per card slot; must sum to 100. */
 export const weights: Record<Rarity, number> = { Common: 42, Uncommon: 30, Rare: 17, Epic: 8, Legendary: 3 };

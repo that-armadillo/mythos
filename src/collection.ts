@@ -64,7 +64,7 @@ function collectionItemHTML(c: Card): string {
   return `<button class="collection-item card-button ${!count ? 'is-undiscovered' : ''}" data-detail="${c.id}" aria-label="${label}">`
     + (awaiting.length ? `<span class="story-pip" title="Needed for ${awaiting.join(', ')}" aria-hidden="true">✦ STORY</span>` : '')
     + cardHTML(c, count, { hidden: !count })
-    + `<div class="collection-card-meta"><span>${c.name}</span><span>${copiesText(count, c.rarity)}</span></div></button>`;
+    + `<div class="collection-card-meta"><span>${cardLabel(c)}</span><span>${copiesText(count, c.rarity)}</span></div></button>`;
 }
 
 function emptyHTML(): string {
